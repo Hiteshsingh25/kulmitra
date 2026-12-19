@@ -27,19 +27,51 @@ function ensureDbConnected() {
   return dbReadyPromise;
 }
 
+function formatDbError(err) {
+  const details = [];
+  if (err?.reason?.type) details.push(`topology=${err.reason.type}`);
+  if (err?.reason?.servers && typeof err.reason.servers.values === "function") {
+    for (const desc of err.reason.servers.values()) {
+      if (desc?.error?.message) {
+        details.push(`${desc.address || "shard"}: ${desc.error.message}`);
+      }
+    }
+  }
+  return {
+    name: err?.name || "Error",
+    message: err?.message || "Unknown DB error",
+    details: details.slice(0, 4),
+  };
+}
+
 app.use(async (req, res, next) => {
   if (
-    req.path === "/api/v1/health" ||
     req.path === "/api/v1/openapi.json" ||
     req.path.startsWith("/api/v1/docs")
   ) {
+    return next();
+  }
+  if (req.path === "/api/v1/health") {
+    if (req.query?.checkDb === "1") {
+      try {
+        await ensureDbConnected();
+        return res.status(200).json({ success: true, dbConnected: true });
+      } catch (err) {
+        return res.status(503).json({
+          success: false,
+          dbConnected: false,
+          diagnostic: formatDbError(err),
+        });
+      }
+    }
     return next();
   }
   try {
     await ensureDbConnected();
     return next();
   } catch (err) {
-    console.error("DB_CONNECT_ERR:", err?.name, err?.message);
+    const diag = formatDbError(err);
+    console.error("DB_CONNECT_ERR:", JSON.stringify(diag));
     if (err instanceof AppError) {
       return res.status(err.statusCode).json({
         success: false,
