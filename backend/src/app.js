@@ -87,7 +87,7 @@ export function createApp() {
     app.use(
       "/uploads",
       express.static(env.uploadDir, {
-        fallthrough: false,
+        fallthrough: true,
         setHeaders(res) {
           res.setHeader("X-Content-Type-Options", "nosniff");
           res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
@@ -100,7 +100,9 @@ export function createApp() {
 
   v1.get("/health", (_req, res) => {
     return sendSuccess(res, {
-      status: "ok",
+      status: env.missingProdConfig.length === 0 ? "ok" : "degraded",
+      configured: env.missingProdConfig.length === 0,
+      missingConfig: env.missingProdConfig,
       timestamp: new Date().toISOString(),
     });
   });

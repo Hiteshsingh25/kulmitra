@@ -16,6 +16,7 @@ function isWeakSecret(secret) {
 export function loadEnv() {
   const nodeEnv = process.env.NODE_ENV || "development";
   const isProd = nodeEnv === "production";
+  const isVercel = Boolean(process.env.VERCEL);
 
   const jwtSecret =
     process.env.JWT_SECRET ||
@@ -24,17 +25,16 @@ export function loadEnv() {
     process.env.ADMIN_SESSION_SECRET ||
     (isProd ? "" : "dev_only_admin_session_secret_change_before_prod_32ch");
 
+  const missingProdConfig = [];
   if (isProd) {
     if (!process.env.MONGODB_URI) {
-      throw new Error("MONGODB_URI is required in production.");
+      missingProdConfig.push("MONGODB_URI");
     }
     if (isWeakSecret(jwtSecret)) {
-      throw new Error("JWT_SECRET must be at least 24 characters in production.");
+      missingProdConfig.push("JWT_SECRET");
     }
     if (isWeakSecret(adminSessionSecret) || adminSessionSecret === jwtSecret) {
-      throw new Error(
-        "ADMIN_SESSION_SECRET must be strong and distinct from JWT_SECRET in production."
-      );
+      missingProdConfig.push("ADMIN_SESSION_SECRET");
     }
   }
 
@@ -55,12 +55,18 @@ export function loadEnv() {
     .map((s) => s.trim())
     .filter(Boolean);
 
+  const defaultUploadDir = isVercel
+    ? "/tmp/kulmitr-uploads"
+    : path.resolve(backendRoot, process.env.UPLOAD_DIR || "uploads");
+
   return {
     port: Number(process.env.PORT || 5000),
     nodeEnv,
     isProd,
     isTest: nodeEnv === "test",
-    mongodbUri: process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/kulmitr",
+    isVercel,
+    missingProdConfig,
+    mongodbUri: process.env.MONGODB_URI || (isProd ? "" : "mongodb://127.0.0.1:27017/kulmitr"),
     jwtSecret,
     adminSessionSecret,
     clientUrls: [...new Set([...parsedClientUrls, ...vercelOrigins])],
@@ -70,11 +76,14 @@ export function loadEnv() {
     otpSenderId: process.env.OTP_SENDER_ID || "",
     devMockOtp: process.env.DEV_MOCK_OTP || "123456",
     uploadProvider: process.env.UPLOAD_PROVIDER || "local",
-    uploadDir: path.resolve(backendRoot, process.env.UPLOAD_DIR || "uploads"),
+    uploadDir: process.env.UPLOAD_DIR
+      ? path.resolve(backendRoot, process.env.UPLOAD_DIR)
+      : defaultUploadDir,
     notificationProvider: process.env.NOTIFICATION_PROVIDER || "console",
     defaultTimezone: process.env.DEFAULT_TIMEZONE || "Asia/Kolkata",
     cookieSecure:
-      process.env.COOKIE_SECURE === "true" || (isProd && process.env.COOKIE_SECURE !== "false"),
+      process.env.COOKIE_SECURE === "true" ||
+      (isProd && process.env.COOKIE_SECURE !== "false"),
   };
 }
 

@@ -213,8 +213,6 @@ export function inspectMediaBuffer(buffer, declaredMime) {
 class LocalDiskStorageProvider {
   constructor(baseDir) {
     this.baseDir = baseDir;
-    fs.mkdirSync(path.join(this.baseDir, "properties"), { recursive: true });
-    fs.mkdirSync(path.join(this.baseDir, "media"), { recursive: true });
   }
 
   async saveObject(buffer, mimeType, folder = "properties") {
@@ -229,6 +227,7 @@ class LocalDiskStorageProvider {
     if (!fullPath.startsWith(path.resolve(this.baseDir))) {
       throw new Error("Invalid storage path.");
     }
+    await fs.promises.mkdir(path.dirname(fullPath), { recursive: true });
     await fs.promises.writeFile(fullPath, buffer);
     return {
       storageKey,
