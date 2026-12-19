@@ -6,7 +6,11 @@ export async function connectDatabase(uri = env.mongodbUri) {
     return mongoose.connection;
   }
   mongoose.set("strictQuery", true);
-  await mongoose.connect(uri);
+  await mongoose.connect(uri, {
+    serverSelectionTimeoutMS: 8000,
+    connectTimeoutMS: 8000,
+    maxPoolSize: 10,
+  });
   return mongoose.connection;
 }
 

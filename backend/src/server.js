@@ -39,6 +39,7 @@ app.use(async (req, res, next) => {
     await ensureDbConnected();
     return next();
   } catch (err) {
+    console.error("DB_CONNECT_ERR:", err?.name, err?.message);
     if (err instanceof AppError) {
       return res.status(err.statusCode).json({
         success: false,
@@ -49,7 +50,7 @@ app.use(async (req, res, next) => {
     return res.status(503).json({
       success: false,
       code: "DATABASE_UNAVAILABLE",
-      message: "Database connection failed. Check MONGODB_URI.",
+      message: "Database connection failed. Check MONGODB_URI and Atlas Network Access.",
     });
   }
 });
