@@ -1,0 +1,116 @@
+import {
+  AreaUnit,
+  FurnishingStatus,
+  OwnedProperty,
+  PropertyPurpose,
+  PropertyStatus,
+  PublicProperty,
+} from "@/types/marketplace";
+
+export function formatIndianCurrency(amount: number): string {
+  if (amount >= 10000000) {
+    const crores = amount / 10000000;
+    const formatted = crores % 1 === 0 ? crores.toFixed(0) : crores.toFixed(2);
+    return `₹${formatted.replace(/\.00$/, "")} Cr`;
+  }
+  if (amount >= 100000) {
+    const lakhs = amount / 100000;
+    const formatted = lakhs % 1 === 0 ? lakhs.toFixed(0) : lakhs.toFixed(1);
+    return `₹${formatted.replace(/\.0$/, "")} Lakh`;
+  }
+  return `₹${amount.toLocaleString("en-IN")}`;
+}
+
+export function formatPublicPropertyPrice(
+  property: Pick<PublicProperty, "purpose" | "salePrice" | "monthlyRent">
+): string {
+  if (property.purpose === "sell" && typeof property.salePrice === "number") {
+    return formatIndianCurrency(property.salePrice);
+  }
+  if (property.purpose === "rent" && typeof property.monthlyRent === "number") {
+    return `${formatIndianCurrency(property.monthlyRent)} / month`;
+  }
+  return "Price on Request";
+}
+
+export function formatOwnedPropertyPrice(
+  property: Pick<OwnedProperty, "purpose" | "salePrice" | "monthlyRent">
+): string {
+  if (property.purpose === "sell" && typeof property.salePrice === "number") {
+    return formatIndianCurrency(property.salePrice);
+  }
+  if (property.purpose === "rent" && typeof property.monthlyRent === "number") {
+    return `${formatIndianCurrency(property.monthlyRent)} / month`;
+  }
+  return "—";
+}
+
+export function formatArea(
+  value?: number | null,
+  unit?: AreaUnit | null
+): string | null {
+  if (typeof value !== "number" || value <= 0 || !unit) {
+    return null;
+  }
+  const unitLabels: Record<AreaUnit, string> = {
+    sqft: "sq. ft.",
+    sqyd: "sq. yd.",
+    acre: value === 1 ? "acre" : "acres",
+  };
+  return `${value.toLocaleString("en-IN")} ${unitLabels[unit]}`;
+}
+
+export const PURPOSE_LABELS: Record<PropertyPurpose, string> = {
+  sell: "For Buy",
+  rent: "For Rent",
+};
+
+export const FURNISHING_LABELS: Record<FurnishingStatus, string> = {
+  furnished: "Furnished",
+  "semi-furnished": "Semi-Furnished",
+  unfurnished: "Unfurnished",
+};
+
+export const PROPERTY_STATUS_META: Record<
+  PropertyStatus,
+  { label: string; className: string }
+> = {
+  pending: {
+    label: "Pending Review",
+    className: "border-amber-200 bg-amber-50 text-amber-900",
+  },
+  published: {
+    label: "Published",
+    className: "border-forest-200 bg-forest-50 text-forest-800",
+  },
+  rejected: {
+    label: "Rejected",
+    className: "border-red-200 bg-red-50 text-red-800",
+  },
+  inactive: {
+    label: "Inactive",
+    className: "border-stone-300 bg-stone-100 text-stone-700",
+  },
+  sold: {
+    label: "Sold",
+    className: "border-stone-300 bg-stone-800 text-stone-50",
+  },
+  rented: {
+    label: "Rented",
+    className: "border-stone-300 bg-stone-800 text-stone-50",
+  },
+};
+
+export function formatDateLabel(dateString?: string | null): string | null {
+  if (!dateString) return null;
+  if (dateString.toLowerCase() === "immediate") return "Immediate";
+  const parsed = new Date(dateString);
+  if (Number.isNaN(parsed.getTime())) {
+    return dateString;
+  }
+  return parsed.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
