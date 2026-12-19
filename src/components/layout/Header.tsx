@@ -194,8 +194,8 @@ export function Header({
             className="shrink-0"
           >
             <BrandMark
-              logoUrl={branding?.logoUrl}
-              websiteName={branding?.websiteName || "KulMitr"}
+              logoUrl={branding?.logoUrl || undefined}
+              websiteName={branding?.websiteName || "KulMitra"}
               tagline={branding?.tagline || "Real Estate"}
               primaryColor={branding?.primaryColor}
               accentColor={branding?.accentColor}

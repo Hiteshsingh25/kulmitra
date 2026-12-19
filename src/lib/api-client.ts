@@ -42,8 +42,16 @@ function resolveApiUrl(path: string): string {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
   if (typeof window === "undefined") {
     const internalBase =
-      process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:5000";
-    return `${internalBase}/api/v1${cleanPath}`;
+      process.env.BACKEND_INTERNAL_URL ||
+      (process.env.VERCEL ? "" : "http://127.0.0.1:5000");
+    if (!internalBase) {
+      throw new ApiError(
+        503,
+        "BACKEND_UNAVAILABLE",
+        "Backend service binding URL is not available during build or in this runtime."
+      );
+    }
+    return new URL(`/api/v1${cleanPath}`, internalBase).toString();
   }
   return `/api/v1${cleanPath}`;
 }

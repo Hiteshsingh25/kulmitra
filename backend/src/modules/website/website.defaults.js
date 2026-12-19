@@ -744,10 +744,10 @@ export const DEFAULT_WEBSITE_PAGES = [
 export const DEFAULT_WEBSITE_SETTINGS = {
   singletonKey: "MAIN_WEBSITE_SETTINGS",
   branding: {
-    websiteName: "KulMitr",
-    tagline: "Real Estate",
-    logoUrl: "",
-    faviconUrl: "",
+    websiteName: "KulMitra",
+    tagline: "REAL ESTATE • BUY • SELL • RENT • INVEST",
+    logoUrl: "/images/kulmitra-logo.png",
+    faviconUrl: "/images/kulmitra-favicon.png",
     primaryColor: "#233D32",
     secondaryColor: "#FAF8F5",
     accentColor: "#9A5B3C",

@@ -38,20 +38,27 @@ export async function generateMetadata(): Promise<Metadata> {
     "Discover residential properties, plots, villas, flats, and independent houses for buying and renting with guidance from KulMitr.";
   const ogImageUrl = settings?.seoDefaults?.ogImageUrl || undefined;
 
+  const fallbackOrigin = process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : "http://localhost:3000";
+
   return {
     metadataBase: new URL(
       settings?.seoDefaults?.canonicalBaseUrl ||
         process.env.NEXT_PUBLIC_SITE_URL ||
-        "http://localhost:3000"
+        fallbackOrigin
     ),
     title: {
       default: defaultTitle,
       template: `%s | ${siteName}`,
     },
     description: defaultDesc,
-    icons: settings?.branding?.faviconUrl
-      ? { icon: settings.branding.faviconUrl }
-      : undefined,
+    icons: {
+      icon: settings?.branding?.faviconUrl || "/images/kulmitra-favicon.png",
+      apple: settings?.branding?.faviconUrl || "/images/kulmitra-favicon.png",
+    },
     openGraph: {
       title: defaultTitle,
       description: defaultDesc,

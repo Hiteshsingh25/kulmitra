@@ -96,8 +96,8 @@ export function Footer({
               >
                 <BrandMark
                   inverted
-                  logoUrl={branding?.logoUrl}
-                  websiteName={branding?.websiteName || "KulMitr"}
+                  logoUrl={branding?.logoUrl || undefined}
+                  websiteName={branding?.websiteName || "KulMitra"}
                   tagline={branding?.tagline || "Real Estate"}
                 />
               </Link>

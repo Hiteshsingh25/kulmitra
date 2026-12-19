@@ -109,6 +109,19 @@ export async function ensureWebsiteDefaults() {
     }
 
     await WebsiteSettings.create(seed);
+  } else {
+    let changed = false;
+    if (!existingSettings.branding?.logoUrl) {
+      existingSettings.branding.logoUrl = DEFAULT_WEBSITE_SETTINGS.branding.logoUrl;
+      changed = true;
+    }
+    if (!existingSettings.branding?.faviconUrl) {
+      existingSettings.branding.faviconUrl = DEFAULT_WEBSITE_SETTINGS.branding.faviconUrl;
+      changed = true;
+    }
+    if (changed) {
+      await existingSettings.save();
+    }
   }
 }
 

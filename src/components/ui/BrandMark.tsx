@@ -14,8 +14,8 @@ interface BrandMarkProps {
 export function BrandMark({
   className = "",
   inverted = false,
-  logoUrl,
-  websiteName = "KulMitr",
+  logoUrl = "/images/kulmitra-logo.png",
+  websiteName = "KulMitra",
   tagline = "Real Estate",
   primaryColor,
   accentColor,
@@ -25,13 +25,18 @@ export function BrandMark({
 
   if (logoUrl) {
     return (
-      <span className={`inline-flex items-center gap-2.5 ${className}`}>
+      <span
+        className={`inline-flex items-center ${
+          inverted ? "rounded-md bg-white/95 px-2.5 py-1 shadow-sm" : ""
+        } ${className}`}
+      >
         <Image
           src={logoUrl}
           alt={websiteName}
-          width={140}
-          height={40}
-          className="h-9 w-auto object-contain"
+          width={160}
+          height={50}
+          priority
+          className="h-10 w-auto object-contain"
         />
         <span className="sr-only">{websiteName}</span>
       </span>

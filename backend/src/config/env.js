@@ -38,6 +38,23 @@ export function loadEnv() {
     }
   }
 
+  const vercelOrigins = [
+    process.env.VERCEL_URL,
+    process.env.VERCEL_BRANCH_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  ]
+    .filter(Boolean)
+    .map((host) => (host.startsWith("http") ? host : `https://${host}`));
+
+  const parsedClientUrls = (process.env.CLIENT_URL || "http://localhost:3000")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const parsedAdminUrls = (process.env.ADMIN_URL || "http://localhost:3000")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
   return {
     port: Number(process.env.PORT || 5000),
     nodeEnv,
@@ -46,14 +63,8 @@ export function loadEnv() {
     mongodbUri: process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/kulmitr",
     jwtSecret,
     adminSessionSecret,
-    clientUrls: (process.env.CLIENT_URL || "http://localhost:3000")
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean),
-    adminUrls: (process.env.ADMIN_URL || "http://localhost:3000")
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean),
+    clientUrls: [...new Set([...parsedClientUrls, ...vercelOrigins])],
+    adminUrls: [...new Set([...parsedAdminUrls, ...vercelOrigins])],
     otpProvider: process.env.OTP_PROVIDER || (isProd ? "" : "mock"),
     otpApiKey: process.env.OTP_API_KEY || "",
     otpSenderId: process.env.OTP_SENDER_ID || "",
