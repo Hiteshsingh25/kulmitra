@@ -164,12 +164,12 @@ export function Header({
     {
       label: "All Services & Categories",
       href: "/services",
-      description: "Explore how KulMitr supports buyers, renters, and owners.",
+      description: "Explore how KulMitra supports buyers, renters, and owners.",
     },
     ...categories.map((cat) => ({
       label: cat.name,
       href: `/buy?category=${encodeURIComponent(cat.slug)}`,
-      description: cat.description || `Browse ${cat.name} listings on KulMitr.`,
+      description: cat.description || `Browse ${cat.name} listings on KulMitra.`,
     })),
     {
       label: "Rental Homes",
@@ -190,7 +190,7 @@ export function Header({
         {showLogo ? (
           <Link
             href="/"
-            aria-label={`${branding?.websiteName || "KulMitr"} Home`}
+            aria-label={`${branding?.websiteName || "KulMitra"} Home`}
             className="shrink-0"
           >
             <BrandMark

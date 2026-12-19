@@ -20,7 +20,7 @@ const websiteSettingsSchema = new mongoose.Schema(
       immutable: true,
     },
     branding: {
-      websiteName: { type: String, default: "KulMitr", trim: true, maxlength: 80 },
+      websiteName: { type: String, default: "KulMitra", trim: true, maxlength: 80 },
       tagline: { type: String, default: "Real Estate", trim: true, maxlength: 80 },
       logoUrl: { type: String, default: "", trim: true, maxlength: 500 },
       faviconUrl: { type: String, default: "", trim: true, maxlength: 500 },
@@ -53,12 +53,12 @@ const websiteSettingsSchema = new mongoose.Schema(
       description: {
         type: String,
         default:
-          "KulMitr is a real-estate brokerage and property marketplace connecting buyers and renters with KulMitr-managed inventory and registered owner listings.",
+          "KulMitra is a real-estate brokerage and property marketplace connecting buyers and renters with KulMitra-managed inventory and registered owner listings.",
         maxlength: 500,
       },
       copyrightText: {
         type: String,
-        default: "KulMitr Real Estate. All rights reserved.",
+        default: "KulMitra Real Estate. All rights reserved.",
         maxlength: 160,
       },
       backgroundColor: { type: String, default: "#1A1D1B" },
@@ -67,11 +67,11 @@ const websiteSettingsSchema = new mongoose.Schema(
       exploreLinks: { type: [navItemSchema], default: [] },
     },
     contact: {
-      businessName: { type: String, default: "KulMitr Real Estate", maxlength: 120 },
+      businessName: { type: String, default: "KulMitra Real Estate", maxlength: 120 },
       primaryPhone: { type: String, default: "+91 00000 00000", maxlength: 40 },
       alternatePhone: { type: String, default: "", maxlength: 40 },
       whatsappNumber: { type: String, default: "", maxlength: 40 },
-      email: { type: String, default: "hello@kulmitr.example", maxlength: 180 },
+      email: { type: String, default: "hello@kulmitra.com", maxlength: 180 },
       officeAddress: {
         type: String,
         default: "Office address to be confirmed",
@@ -92,13 +92,13 @@ const websiteSettingsSchema = new mongoose.Schema(
     seoDefaults: {
       defaultTitle: {
         type: String,
-        default: "KulMitr | Real Estate Brokerage & Property Discovery",
+        default: "KulMitra | Real Estate Brokerage & Property Discovery",
         maxlength: 140,
       },
       defaultDescription: {
         type: String,
         default:
-          "Discover residential plots, villas, flats, and independent houses for buying and renting on KulMitr.",
+          "Discover residential plots, villas, flats, and independent houses for buying and renting on KulMitra.",
         maxlength: 320,
       },
       ogImageUrl: { type: String, default: "", maxlength: 500 },

@@ -189,7 +189,7 @@ function AdminEnquiriesInner() {
           className="rounded border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900"
         >
           <option value="all">All Property Sources</option>
-          <option value="kulmitr">KulMitr</option>
+          <option value="kulmitr">KulMitra</option>
           <option value="user">User Listing</option>
         </select>
         <select

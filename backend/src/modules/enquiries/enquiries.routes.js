@@ -110,7 +110,7 @@ publicEnquiryRouter.post(
         status: "new",
       });
 
-      // Notify KulMitr team without failing enquiry persistence on provider issues
+      // Notify KulMitra team without failing enquiry persistence on provider issues
       try {
         await notificationProvider.notifyNewEnquiry({
           enquiryCode: created.enquiryCode,
@@ -128,7 +128,7 @@ publicEnquiryRouter.post(
           status: created.status,
           createdAt: created.createdAt,
         },
-        `Enquiry submitted (Ref: ${created.enquiryCode}). Our KulMitr team will contact you shortly.`,
+        `Enquiry submitted (Ref: ${created.enquiryCode}). Our KulMitra team will contact you shortly.`,
         201
       );
     } catch (err) {
@@ -194,7 +194,7 @@ publicContactRouter.post(
           status: created.status,
           createdAt: created.createdAt,
         },
-        `Thank you for reaching out (Ref: ${created.enquiryCode}). The KulMitr team will follow up with you.`,
+        `Thank you for reaching out (Ref: ${created.enquiryCode}). The KulMitra team will follow up with you.`,
         201
       );
     } catch (err) {

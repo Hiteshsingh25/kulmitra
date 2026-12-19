@@ -1,6 +1,6 @@
-# KulMitr Real Estate Platform — Complete Architecture & Feature Guide
+# KulMitra Real Estate Platform — Complete Architecture & Feature Guide
 
-**KulMitr** is a full-stack real-estate brokerage and open property marketplace with an integrated **Website Customization CMS**. It connects home buyers, renters, registered property owners, and KulMitr's internal brokerage operations on a unified **Next.js 15 + Express + MongoDB** platform.
+**KulMitra** is a full-stack real-estate brokerage and open property marketplace with an integrated **Website Customization CMS**. It connects home buyers, renters, registered property owners, and KulMitra's internal brokerage operations on a unified **Next.js 15 + Express + MongoDB** platform.
 
 > For a dedicated deep dive into every Admin sidebar screen, see [ADMIN_PANEL_GUIDE.md](file:///C:/Users/shekh/OneDrive/Desktop/personal%20Project/goal/kulmitra-real/ADMIN_PANEL_GUIDE.md).
 
@@ -22,10 +22,10 @@
 
 ### A. Public Website
 Routes accessible without authentication:
-- **`/` (Homepage)**: Dynamically assembled from published `WebsitePage` sections via `PageSectionRenderer` (6 hero layout modes with optional video/image/lead form, Property Search bar, Discovery Shortcuts, Property Categories grid, Featured Properties, Latest Published Properties, Why KulMitr, How It Works, Services Showcase, Promo Banner, Live Statistics, and Contact CTA).
-- **`/buy` & `/rent`**: Filterable, searchable, paginated property catalogs (`PropertyCatalogClient`) covering **KulMitr brokerage inventory** (`source = "kulmitr"`) and **approved owner listings** (`source = "user"`), clearly badged by listing source.
-- **`/property/[slug]`**: Full property detail view with photo gallery (`PropertyGallery`), pricing/area/furnishing/amenities specs, normalized State → City → Locality address display (honoring `showAddressPublicly`), similar published listings, and the **Property Enquiry / Callback Form** (`EnquiryPanel`). Owner mobile numbers are never exposed publicly; all leads go through KulMitr.
-- **`/services`**: Live published KulMitr brokerage services (`Service`) alongside active Property Categories and live category listing samples.
+- **`/` (Homepage)**: Dynamically assembled from published `WebsitePage` sections via `PageSectionRenderer` (6 hero layout modes with optional video/image/lead form, Property Search bar, Discovery Shortcuts, Property Categories grid, Featured Properties, Latest Published Properties, Why KulMitra, How It Works, Services Showcase, Promo Banner, Live Statistics, and Contact CTA).
+- **`/buy` & `/rent`**: Filterable, searchable, paginated property catalogs (`PropertyCatalogClient`) covering **KulMitra brokerage inventory** (`source = "kulmitr"`) and **approved owner listings** (`source = "user"`), clearly badged by listing source.
+- **`/property/[slug]`**: Full property detail view with photo gallery (`PropertyGallery`), pricing/area/furnishing/amenities specs, normalized State → City → Locality address display (honoring `showAddressPublicly`), similar published listings, and the **Property Enquiry / Callback Form** (`EnquiryPanel`). Owner mobile numbers are never exposed publicly; all leads go through KulMitra.
+- **`/services`**: Live published KulMitra brokerage services (`Service`) alongside active Property Categories and live category listing samples.
 - **`/about` & `/contact`**: CMS-managed About Us story/principles and Contact Us page combining `ContactForm` (`/api/v1/contact`) with live `WebsiteSettings.contact` office phones, email, address, WhatsApp, business hours, and Google Maps link.
 - **`/privacy` & `/terms`**: Legal informational routes.
 - **`/login` & `/register`**: Mobile number + OTP authentication (`MobileAuthFlow`) with country-code selector (`src/lib/phone.ts`).
@@ -62,7 +62,7 @@ Protected by a **separate single Super Admin** account (`SuperAdmin`), session s
 | `Enquiry.js` | Property enquiries, callback requests, Contact Us submissions, and Hero Lead Form leads (`enquiryCode`, `status`, `internalNotes`). |
 | `WebsitePage.js` | CMS configuration per page (`draftConfig`, `publishedConfig`, `revisions[]`, `version`, `seo`). |
 | `WebsiteSettings.js` | Singleton (`MAIN_WEBSITE_SETTINGS`) storing branding, header, footer, contact details, SEO defaults, and media upload limits. |
-| `Service.js` | Live KulMitr service offerings managed from `/admin/services`. |
+| `Service.js` | Live KulMitra service offerings managed from `/admin/services`. |
 | `PropertyFormConfig.js` | Dynamic field rules and image validation rules per purpose (`sell`/`rent`) and optional category override. |
 | `MediaAsset.js` | Validated CMS image and video metadata (`url`, `storageKey`, `mimeType`, dimensions, MP4/WebM duration). |
 | `AdminAuditLog.js` | Append-only audit events with automatic sensitive-key redaction. |

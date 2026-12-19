@@ -32,7 +32,7 @@ function toPublicProperty(doc, { includeGallery = true } = {}) {
     description: doc.description,
     purpose: doc.purpose,
     source: doc.source,
-    sourceLabel: doc.source === "kulmitr" ? "KulMitr" : "User Listing",
+    sourceLabel: doc.source === "kulmitr" ? "KulMitra" : "User Listing",
     categoryId: doc.categoryId ? String(doc.categoryId) : null,
     propertyTypeLabel: doc.propertyTypeLabel,
     salePrice: doc.purpose === "sell" ? doc.salePrice : null,

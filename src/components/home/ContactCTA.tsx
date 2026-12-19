@@ -27,7 +27,7 @@ export function ContactCTA() {
             href="/contact"
             className="inline-flex items-center gap-2 rounded bg-stone-50 px-6 py-3.5 text-sm font-semibold text-forest-900 transition-colors hover:bg-stone-200"
           >
-            <span>Contact KulMitr</span>
+            <span>Contact KulMitra</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>

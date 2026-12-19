@@ -26,7 +26,7 @@ export function HeroSection({
   const headline = content?.headline || "The right property. The right move.";
   const subtitle =
     content?.subtitle ||
-    "Explore thoughtfully selected properties for buying and renting, with guidance from the KulMitr team.";
+    "Explore thoughtfully selected properties for buying and renting, with guidance from the KulMitra team.";
   const primaryCtaLabel = content?.primaryCtaLabel || "Explore Properties";
   const secondaryCtaLabel = content?.secondaryCtaLabel || "Talk to Our Team";
 

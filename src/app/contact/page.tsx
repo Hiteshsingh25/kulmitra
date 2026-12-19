@@ -8,8 +8,8 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   return buildCmsPageMetadata(
     "contact",
-    "Contact Us | KulMitr",
-    "Reach the KulMitr team for buying, renting, selling, or general real-estate enquiries."
+    "Contact Us | KulMitra",
+    "Reach the KulMitra team for buying, renting, selling, or general real-estate enquiries."
   );
 }
 

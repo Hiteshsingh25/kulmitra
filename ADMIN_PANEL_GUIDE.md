@@ -1,6 +1,6 @@
-# KulMitr Super Admin Panel Guide
+# KulMitra Super Admin Panel Guide
 
-The **KulMitr Admin Panel** (`/admin`) is a dedicated control center for managing both **day-to-day marketplace operations** and **dynamic website customization (CMS)** across the KulMitr Real Estate platform.
+The **KulMitra Admin Panel** (`/admin`) is a dedicated control center for managing both **day-to-day marketplace operations** and **dynamic website customization (CMS)** across the KulMitra Real Estate platform.
 
 ---
 
@@ -28,8 +28,8 @@ Accessible from the top **Operations** section of the Admin Sidebar:
 - Suspend or reactivate user accounts (with optional admin notes). Suspending an account also unpublishes their active public listings.
 
 ### Properties (`/admin/properties`, `/admin/properties/new`, `/admin/properties/[id]/edit`)
-- Browse, search, and filter both **KulMitr brokerage inventory** (`source: "kulmitr"`) and **user-submitted listings** (`source: "user"`) across statuses (`pending`, `published`, `rejected`, `inactive`, `sold`, `rented`).
-- Create and edit official KulMitr listings using the configured Property Form rules.
+- Browse, search, and filter both **KulMitra brokerage inventory** (`source: "kulmitr"`) and **user-submitted listings** (`source: "user"`) across statuses (`pending`, `published`, `rejected`, `inactive`, `sold`, `rented`).
+- Create and edit official KulMitra listings using the configured Property Form rules.
 - Moderate user submissions: **Approve / Publish**, **Reject** (with reason), **Unpublish**, **Mark Sold / Rented**, **Soft-Delete / Restore**, and toggle **Feature on Homepage** with priority ordering (`featuredOrder`).
 
 ### Enquiries (`/admin/enquiries`)
@@ -60,7 +60,7 @@ Accessible from the top **Operations** section of the Admin Sidebar:
 Accessible under **Website Management** in the Admin Sidebar. All CMS configurations persist in MongoDB (`WebsitePage`, `WebsiteSettings`, `Service`, `Category`, `PropertyFormConfig`, `MediaAsset`) without editing source code.
 
 ### Homepage & Pages (`/admin/website/pages`)
-Customize the structured sections and SEO of KulMitr's existing public pages:
+Customize the structured sections and SEO of KulMitra's existing public pages:
 - **Pages Supported**: `home`, `buy`, `rent`, `services`, `about`, `contact`.
 - **Section Controls**:
   - Enable/disable individual predefined sections and reorder them up/down.
@@ -92,7 +92,7 @@ Customize the structured sections and SEO of KulMitr's existing public pages:
 - Configure footer logo visibility, background/text colors, description, copyright line, and ordered **Quick Links** and **Explore Links** columns.
 
 ### Services Management (`/admin/services`)
-- Create, edit, reorder, activate/deactivate, and delete KulMitr services (`title`, `slug`, `description`, `imageUrl`, `icon`, `ctaLabel`, `ctaHref`, `sortOrder`, `isActive`).
+- Create, edit, reorder, activate/deactivate, and delete KulMitra services (`title`, `slug`, `description`, `imageUrl`, `icon`, `ctaLabel`, `ctaHref`, `sortOrder`, `isActive`).
 - Only **active** services appear on `/services` and in the homepage Services Showcase section. No sample services are published automatically unless added/activated by the Admin.
 
 ### Property Categories (`/admin/categories`)
@@ -127,6 +127,6 @@ Customize the structured sections and SEO of KulMitr's existing public pages:
 
 ## 4. Security & Scope Boundaries
 
-- Designed strictly as a **controlled CMS for the single KulMitr Real Estate website** (not a multi-tenant website builder).
+- Designed strictly as a **controlled CMS for the single KulMitra Real Estate website** (not a multi-tenant website builder).
 - Arbitrary `<script>` tags, executable HTML/JS, and unsafe `javascript:` URLs are stripped or rejected by backend Zod validation and sanitization.
 - Existing marketplace rules—including single Super Admin auth isolation, uniform public user accounts, listing ownership, moderation (`pending` → `published`), and source immutability (`kulmitr` vs `user`)—remain unchanged.

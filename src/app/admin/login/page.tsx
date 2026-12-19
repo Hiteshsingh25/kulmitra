@@ -73,7 +73,7 @@ export default function AdminLoginPage() {
           Admin Console Sign In
         </h1>
         <p className="mt-1.5 text-sm text-stone-600">
-          Restricted to the single authorized KulMitr Super Admin account.
+          Restricted to the single authorized KulMitra Super Admin account.
         </p>
 
         <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">

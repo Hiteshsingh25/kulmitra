@@ -13,7 +13,7 @@ import { SUPPORTED_COUNTRY_CODES, validateMobileNumber } from "@/lib/phone";
 
 interface EnquiryPanelProps {
   propertyId: string;
-  sourceLabel: "KulMitr" | "User Listing";
+  sourceLabel: "KulMitra" | "User Listing";
 }
 
 export function EnquiryPanel({
@@ -80,14 +80,14 @@ export function EnquiryPanel({
       className="rounded-md border border-stone-200 bg-white p-6"
     >
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-forest-700">
-        Enquire via KulMitr
+        Enquire via KulMitra
       </p>
       <h2 className="mt-1.5 font-serif text-2xl font-semibold text-stone-900">
         Interested in this property?
       </h2>
       <p className="mt-1.5 text-xs leading-relaxed text-stone-600">
         Enquiries for this {sourceLabel.toLowerCase()} are coordinated by the
-        KulMitr team. Private owner contact numbers are not exposed publicly.
+        KulMitra team. Private owner contact numbers are not exposed publicly.
       </p>
 
       <div

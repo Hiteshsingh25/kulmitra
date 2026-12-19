@@ -4,7 +4,7 @@ import { MobileAuthFlow } from "@/components/forms/MobileAuthFlow";
 
 export const metadata: Metadata = {
   title: "Register",
-  description: "Create a KulMitr account using your mobile number.",
+  description: "Create a KulMitra account using your mobile number.",
 };
 
 export default function RegisterPage() {

@@ -240,7 +240,7 @@ export function MobileAuthFlow({ initialMode }: MobileAuthFlowProps) {
         {step === "mobile" && (
           <>
             <h1 className="font-serif text-3xl font-semibold text-stone-900">
-              Welcome to KulMitr
+              Welcome to KulMitra
             </h1>
             <p className="mt-2 text-sm text-stone-600">
               {mode === "register"
@@ -363,7 +363,7 @@ export function MobileAuthFlow({ initialMode }: MobileAuthFlowProps) {
               </button>
 
               <p className="text-center text-xs leading-relaxed text-stone-500">
-                By continuing, you agree to KulMitr&apos;s{" "}
+                By continuing, you agree to KulMitra&apos;s{" "}
                 <Link
                   href="/terms"
                   className="text-stone-700 underline underline-offset-2 hover:text-forest-700"
@@ -500,7 +500,7 @@ export function MobileAuthFlow({ initialMode }: MobileAuthFlowProps) {
               />
               <div>
                 <h1 className="font-serif text-2xl font-semibold text-stone-900">
-                  Signed in to KulMitr
+                  Signed in to KulMitra
                 </h1>
                 <p className="mt-1 text-xs leading-relaxed text-forest-800">
                   {infoMsg || "Your mobile session is active."}

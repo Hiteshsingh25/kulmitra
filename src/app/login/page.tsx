@@ -4,7 +4,7 @@ import { MobileAuthFlow } from "@/components/forms/MobileAuthFlow";
 
 export const metadata: Metadata = {
   title: "Login",
-  description: "Sign in to KulMitr using your mobile number.",
+  description: "Sign in to KulMitra using your mobile number.",
 };
 
 export default function LoginPage() {

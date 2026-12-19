@@ -110,7 +110,7 @@ export function DiscoveryShortcuts() {
               <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-stone-600">
                 Compare residential categories side by side—from open plots and
                 gated villas to urban apartments and standalone family homes—or
-                speak with KulMitr for tailored shortlists.
+                speak with KulMitra for tailored shortlists.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link

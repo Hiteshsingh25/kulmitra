@@ -67,7 +67,7 @@ export default function AdminWebsiteContactPage() {
             Contact Information Management
           </h1>
           <p className="mt-1 text-sm text-stone-600">
-            Single source of truth for KulMitr office phones, WhatsApp, email, address, hours,
+            Single source of truth for KulMitra office phones, WhatsApp, email, address, hours,
             and social media URLs.
           </p>
         </div>

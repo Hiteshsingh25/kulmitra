@@ -12,7 +12,7 @@ const PILLARS = [
     icon: Compass,
     title: "Guidance from enquiry to visit",
     description:
-      "Reach out through KulMitr for structured property details, scheduling site visits, and clarifying next steps.",
+      "Reach out through KulMitra for structured property details, scheduling site visits, and clarifying next steps.",
   },
   {
     icon: Handshake,
@@ -28,7 +28,7 @@ const PILLARS = [
   },
 ];
 
-export function WhyKulMitr() {
+export function WhyKulMitra() {
   return (
     <section
       aria-labelledby="why-kulmitr-heading"
@@ -38,7 +38,7 @@ export function WhyKulMitr() {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-4">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-forest-700">
-              Why KulMitr
+              Why KulMitra
             </p>
             <h2
               id="why-kulmitr-heading"
@@ -47,7 +47,7 @@ export function WhyKulMitr() {
               A straightforward approach to real estate discovery
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-stone-600">
-              KulMitr brings brokerage support and property discovery together
+              KulMitra brings brokerage support and property discovery together
               so buyers and renters can evaluate options calmly and connect
               without friction.
             </p>

@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Terms of Use",
-  description: "Placeholder Terms of Use for KulMitr Real Estate Phase 1.",
+  description: "Placeholder Terms of Use for KulMitra Real Estate Phase 1.",
 };
 
 export default function TermsPage() {

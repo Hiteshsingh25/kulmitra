@@ -197,7 +197,7 @@ export default function AdminMediaPage() {
         </div>
       ) : assets.length === 0 ? (
         <div className="rounded-lg border border-dashed border-stone-300 bg-white p-12 text-center text-sm text-stone-500">
-          No media assets found. Upload images or videos above to reuse them across KulMitr CMS
+          No media assets found. Upload images or videos above to reuse them across KulMitra CMS
           pages.
         </div>
       ) : (

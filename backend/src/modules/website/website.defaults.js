@@ -55,9 +55,9 @@ export const DEFAULT_WEBSITE_PAGES = [
     name: "Home",
     config: {
       seo: {
-        title: "KulMitr | The Right Property. The Right Move.",
+        title: "KulMitra | The Right Property. The Right Move.",
         description:
-          "Explore thoughtfully selected plots, villas, flats, and independent houses for buying and renting, with guidance from the KulMitr team.",
+          "Explore thoughtfully selected plots, villas, flats, and independent houses for buying and renting, with guidance from the KulMitra team.",
         ogImageUrl: "/images/hero-villa.jpg",
         canonicalUrl: "",
       },
@@ -88,7 +88,7 @@ export const DEFAULT_WEBSITE_PAGES = [
             heading: "The right property.",
             highlightedText: "The right move.",
             subtitle:
-              "Explore thoughtfully selected properties for buying and renting, with guidance from the KulMitr team.",
+              "Explore thoughtfully selected properties for buying and renting, with guidance from the KulMitra team.",
             description: "",
             showPrimaryCta: true,
             primaryCtaLabel: "Explore Properties",
@@ -110,10 +110,10 @@ export const DEFAULT_WEBSITE_PAGES = [
               width: "md",
               title: "Request a Property Callback",
               description:
-                "Share your requirement and the KulMitr team will assist you.",
+                "Share your requirement and the KulMitra team will assist you.",
               submitButtonText: "Request Callback",
               successMessage:
-                "Thank you. Your enquiry has been received by the KulMitr team.",
+                "Thank you. Your enquiry has been received by the KulMitra team.",
               fields: DEFAULT_HERO_LEAD_FIELDS,
             },
           },
@@ -156,10 +156,10 @@ export const DEFAULT_WEBSITE_PAGES = [
             eyebrow: "Start Your Search",
             heading: "Choose how you want to move",
             description:
-              "Whether you are looking to purchase from KulMitr or direct owners, or rent a home ready to move in, begin with the right path.",
+              "Whether you are looking to purchase from KulMitra or direct owners, or rent a home ready to move in, begin with the right path.",
             buyTitle: "Buy a Property",
             buyDescription:
-              "Browse residential plots, villas, flats, and independent houses from KulMitr inventory and registered owners.",
+              "Browse residential plots, villas, flats, and independent houses from KulMitra inventory and registered owners.",
             buyImageUrl: "/images/house-1.jpg",
             buyImageAlt: "Modern residential villa exterior available for purchase",
             rentTitle: "Rent a Property",
@@ -209,10 +209,10 @@ export const DEFAULT_WEBSITE_PAGES = [
           },
           content: {
             eyebrow: "Featured Selection",
-            heading: "Featured properties on KulMitr",
+            heading: "Featured properties on KulMitra",
             emptyTitle: "No featured properties selected yet",
             emptyDescription:
-              "Featured KulMitr and approved marketplace listings will appear here once selected by the KulMitr team.",
+              "Featured KulMitra and approved marketplace listings will appear here once selected by the KulMitra team.",
             limit: 6,
           },
         },
@@ -241,7 +241,7 @@ export const DEFAULT_WEBSITE_PAGES = [
         {
           id: "services-showcase",
           type: "services-showcase",
-          label: "KulMitr Services",
+          label: "KulMitra Services",
           enabled: false,
           order: 7,
           variant: "cards",
@@ -255,7 +255,7 @@ export const DEFAULT_WEBSITE_PAGES = [
             eyebrow: "Our Services",
             heading: "Real estate assistance built around clarity",
             description:
-              "Explore active KulMitr services managed from the admin panel.",
+              "Explore active KulMitra services managed from the admin panel.",
           },
         },
         {
@@ -272,8 +272,8 @@ export const DEFAULT_WEBSITE_PAGES = [
             textColor: "#FAF8F5",
           },
           content: {
-            eyebrow: "KulMitr Marketplace",
-            heading: "List your property with KulMitr",
+            eyebrow: "KulMitra Marketplace",
+            heading: "List your property with KulMitra",
             description:
               "Submit residential sale or rental listings directly from your mobile-verified account.",
             ctaLabel: "List Your Property",
@@ -285,7 +285,7 @@ export const DEFAULT_WEBSITE_PAGES = [
         {
           id: "why-kulmitr",
           type: "why-kulmitr",
-          label: "Why Choose KulMitr",
+          label: "Why Choose KulMitra",
           enabled: true,
           order: 9,
           variant: "grid",
@@ -296,10 +296,10 @@ export const DEFAULT_WEBSITE_PAGES = [
             textColor: "#1A1D1B",
           },
           content: {
-            eyebrow: "Why KulMitr",
+            eyebrow: "Why KulMitra",
             heading: "A straightforward approach to real estate discovery",
             description:
-              "KulMitr brings brokerage support and property discovery together so buyers and renters can evaluate options calmly and connect without friction.",
+              "KulMitra brings brokerage support and property discovery together so buyers and renters can evaluate options calmly and connect without friction.",
             items: [
               {
                 title: "Options across budgets and needs",
@@ -310,13 +310,13 @@ export const DEFAULT_WEBSITE_PAGES = [
               {
                 title: "Guidance from enquiry to visit",
                 description:
-                  "Reach out through KulMitr for structured property details, scheduling site visits, and clarifying next steps.",
+                  "Reach out through KulMitra for structured property details, scheduling site visits, and clarifying next steps.",
                 icon: "Compass",
               },
               {
-                title: "KulMitr & direct owner listings",
+                title: "KulMitra & direct owner listings",
                 description:
-                  "Explore KulMitr-represented inventory alongside properties submitted by registered owners.",
+                  "Explore KulMitra-represented inventory alongside properties submitted by registered owners.",
                 icon: "Handshake",
               },
               {
@@ -361,7 +361,7 @@ export const DEFAULT_WEBSITE_PAGES = [
                 step: "03",
                 title: "Move Forward",
                 description:
-                  "Coordinate property viewings and next steps with the KulMitr representative.",
+                  "Coordinate property viewings and next steps with the KulMitra representative.",
               },
             ],
           },
@@ -403,7 +403,7 @@ export const DEFAULT_WEBSITE_PAGES = [
             heading: "Looking for the right property?",
             description:
               "Tell us what you need. Our team can help you explore suitable options.",
-            ctaLabel: "Contact KulMitr",
+            ctaLabel: "Contact KulMitra",
             ctaHref: "/contact",
           },
         },
@@ -415,9 +415,9 @@ export const DEFAULT_WEBSITE_PAGES = [
     name: "For Buy",
     config: {
       seo: {
-        title: "For Buy | KulMitr",
+        title: "For Buy | KulMitra",
         description:
-          "Browse published plots, villas, flats, independent houses, and residential properties for sale from KulMitr and registered owners.",
+          "Browse published plots, villas, flats, independent houses, and residential properties for sale from KulMitra and registered owners.",
         ogImageUrl: "",
         canonicalUrl: "",
       },
@@ -436,7 +436,7 @@ export const DEFAULT_WEBSITE_PAGES = [
             eyebrow: "Properties for Sale",
             heading: "Find a property to buy",
             description:
-              "Discover published plots, villas, flats, and independent houses from KulMitr brokerage inventory and registered property owners.",
+              "Discover published plots, villas, flats, and independent houses from KulMitra brokerage inventory and registered property owners.",
             secondaryCtaLabel: "Looking to rent instead?",
             secondaryCtaHref: "/rent",
           },
@@ -466,8 +466,8 @@ export const DEFAULT_WEBSITE_PAGES = [
           content: {
             heading: "Need help shortlisting properties to buy?",
             description:
-              "Share your preferred locality and budget with the KulMitr team.",
-            ctaLabel: "Contact KulMitr",
+              "Share your preferred locality and budget with the KulMitra team.",
+            ctaLabel: "Contact KulMitra",
             ctaHref: "/contact",
           },
         },
@@ -479,9 +479,9 @@ export const DEFAULT_WEBSITE_PAGES = [
     name: "For Rent",
     config: {
       seo: {
-        title: "For Rent | KulMitr",
+        title: "For Rent | KulMitra",
         description:
-          "Browse published flats, independent houses, and villas available for monthly rent on KulMitr.",
+          "Browse published flats, independent houses, and villas available for monthly rent on KulMitra.",
         ogImageUrl: "",
         canonicalUrl: "",
       },
@@ -500,7 +500,7 @@ export const DEFAULT_WEBSITE_PAGES = [
             eyebrow: "Properties for Rent",
             heading: "Find a property to rent",
             description:
-              "Explore published rental homes from KulMitr and registered owners with clear monthly rent, furnishing, and availability details.",
+              "Explore published rental homes from KulMitra and registered owners with clear monthly rent, furnishing, and availability details.",
             secondaryCtaLabel: "Looking to buy instead?",
             secondaryCtaHref: "/buy",
           },
@@ -531,7 +531,7 @@ export const DEFAULT_WEBSITE_PAGES = [
             heading: "Looking for a rental home?",
             description:
               "Tell us your move-in date and preferred neighbourhood.",
-            ctaLabel: "Contact KulMitr",
+            ctaLabel: "Contact KulMitra",
             ctaHref: "/contact",
           },
         },
@@ -543,9 +543,9 @@ export const DEFAULT_WEBSITE_PAGES = [
     name: "Services",
     config: {
       seo: {
-        title: "Services & Property Categories | KulMitr",
+        title: "Services & Property Categories | KulMitra",
         description:
-          "Explore property categories and brokerage services offered by KulMitr across plots, villas, flats, and independent houses.",
+          "Explore property categories and brokerage services offered by KulMitra across plots, villas, flats, and independent houses.",
         ogImageUrl: "",
         canonicalUrl: "",
       },
@@ -564,13 +564,13 @@ export const DEFAULT_WEBSITE_PAGES = [
             eyebrow: "Services & Categories",
             heading: "Property categories & guided discovery",
             description:
-              "KulMitr supports buyers, renters, and property owners—connecting home seekers with plots, villas, flats, and independent houses.",
+              "KulMitra supports buyers, renters, and property owners—connecting home seekers with plots, villas, flats, and independent houses.",
           },
         },
         {
           id: "services-showcase",
           type: "services-showcase",
-          label: "Active KulMitr Services",
+          label: "Active KulMitra Services",
           enabled: true,
           order: 2,
           variant: "cards",
@@ -579,7 +579,7 @@ export const DEFAULT_WEBSITE_PAGES = [
           style: { backgroundColor: "#FAF8F5", textColor: "#1A1D1B" },
           content: {
             eyebrow: "Advisory & Support",
-            heading: "Services offered by KulMitr",
+            heading: "Services offered by KulMitra",
             description: "",
           },
         },
@@ -606,9 +606,9 @@ export const DEFAULT_WEBSITE_PAGES = [
     name: "About Us",
     config: {
       seo: {
-        title: "About Us | KulMitr",
+        title: "About Us | KulMitra",
         description:
-          "Learn about KulMitr—a real-estate brokerage and property marketplace connecting buyers and renters with KulMitr-managed inventory and registered owners.",
+          "Learn about KulMitra—a real-estate brokerage and property marketplace connecting buyers and renters with KulMitra-managed inventory and registered owners.",
         ogImageUrl: "",
         canonicalUrl: "",
       },
@@ -616,7 +616,7 @@ export const DEFAULT_WEBSITE_PAGES = [
         {
           id: "about-story",
           type: "about-story",
-          label: "About KulMitr Intro",
+          label: "About KulMitra Intro",
           enabled: true,
           order: 1,
           variant: "split",
@@ -624,12 +624,12 @@ export const DEFAULT_WEBSITE_PAGES = [
           alignment: "left",
           style: { backgroundColor: "#FFFFFF", textColor: "#1A1D1B" },
           content: {
-            eyebrow: "About KulMitr",
+            eyebrow: "About KulMitra",
             heading: "Making property discovery straightforward and trustworthy.",
             intro:
-              "KulMitr operates as both a real-estate brokerage and an open property marketplace where registered owners and KulMitr representatives showcase properties for buying and renting.",
+              "KulMitra operates as both a real-estate brokerage and an open property marketplace where registered owners and KulMitra representatives showcase properties for buying and renting.",
             details:
-              "Every property listing goes through moderation review before appearing publicly, while enquiries are coordinated directly through KulMitr.",
+              "Every property listing goes through moderation review before appearing publicly, while enquiries are coordinated directly through KulMitra.",
             imageUrl: "/images/villa-3.jpg",
             imageAlt: "Modern residential architecture with warm interior light",
           },
@@ -652,17 +652,17 @@ export const DEFAULT_WEBSITE_PAGES = [
               {
                 title: "Local & approachable brokerage",
                 description:
-                  "Real estate decisions take time and clarity. KulMitr offers calm, responsive assistance from initial property discovery through arranging site visits.",
+                  "Real estate decisions take time and clarity. KulMitra offers calm, responsive assistance from initial property discovery through arranging site visits.",
               },
               {
                 title: "Brokerage & open marketplace together",
                 description:
-                  "Explore KulMitr-represented properties alongside listings submitted by registered property owners—all clearly labelled by source.",
+                  "Explore KulMitra-represented properties alongside listings submitted by registered property owners—all clearly labelled by source.",
               },
               {
                 title: "Moderation & privacy by default",
                 description:
-                  "Owner-submitted listings go through Super Admin review before appearing publicly, and enquiries are coordinated through KulMitr without exposing private owner numbers.",
+                  "Owner-submitted listings go through Super Admin review before appearing publicly, and enquiries are coordinated through KulMitra without exposing private owner numbers.",
               },
             ],
           },
@@ -695,9 +695,9 @@ export const DEFAULT_WEBSITE_PAGES = [
     name: "Contact Us",
     config: {
       seo: {
-        title: "Contact Us | KulMitr",
+        title: "Contact Us | KulMitra",
         description:
-          "Reach the KulMitr team for buying, renting, selling, or general real-estate enquiries.",
+          "Reach the KulMitra team for buying, renting, selling, or general real-estate enquiries.",
         ogImageUrl: "",
         canonicalUrl: "",
       },
@@ -713,10 +713,10 @@ export const DEFAULT_WEBSITE_PAGES = [
           alignment: "left",
           style: { backgroundColor: "#FFFFFF", textColor: "#1A1D1B" },
           content: {
-            eyebrow: "Contact KulMitr",
+            eyebrow: "Contact KulMitra",
             heading: "Talk to our team",
             description:
-              "Have a question about buying, renting, or showcasing a property on KulMitr? Send us a note and our team will assist you.",
+              "Have a question about buying, renting, or showcasing a property on KulMitra? Send us a note and our team will assist you.",
           },
         },
         {
@@ -774,8 +774,8 @@ export const DEFAULT_WEBSITE_SETTINGS = {
   footer: {
     showLogo: true,
     description:
-      "KulMitr is a real-estate brokerage and property marketplace connecting buyers and renters with KulMitr-managed inventory and registered owner listings.",
-    copyrightText: "KulMitr Real Estate. All rights reserved.",
+      "KulMitra is a real-estate brokerage and property marketplace connecting buyers and renters with KulMitra-managed inventory and registered owner listings.",
+    copyrightText: "KulMitra Real Estate. All rights reserved.",
     backgroundColor: "#1A1D1B",
     textColor: "#D2CBC0",
     quickLinks: [
@@ -791,11 +791,11 @@ export const DEFAULT_WEBSITE_SETTINGS = {
     ],
   },
   contact: {
-    businessName: "KulMitr Real Estate",
+    businessName: "KulMitra Real Estate",
     primaryPhone: "+91 00000 00000",
     alternatePhone: "",
     whatsappNumber: "",
-    email: "hello@kulmitr.example",
+    email: "hello@kulmitra.com",
     officeAddress: "Office address to be confirmed",
     city: "",
     state: "",
@@ -810,9 +810,9 @@ export const DEFAULT_WEBSITE_SETTINGS = {
     },
   },
   seoDefaults: {
-    defaultTitle: "KulMitr | Real Estate Brokerage & Property Discovery",
+    defaultTitle: "KulMitra | Real Estate Brokerage & Property Discovery",
     defaultDescription:
-      "Discover residential plots, villas, flats, and independent houses for buying and renting on KulMitr.",
+      "Discover residential plots, villas, flats, and independent houses for buying and renting on KulMitra.",
     ogImageUrl: "/images/hero-villa.jpg",
     canonicalBaseUrl: "",
   },

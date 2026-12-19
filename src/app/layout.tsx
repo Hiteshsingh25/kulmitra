@@ -29,13 +29,13 @@ async function safeGetSettings() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await safeGetSettings();
-  const siteName = settings?.branding?.websiteName || "KulMitr";
+  const siteName = settings?.branding?.websiteName || "KulMitra";
   const defaultTitle =
     settings?.seoDefaults?.defaultTitle ||
     `${siteName} | Real Estate Brokerage & Property Discovery`;
   const defaultDesc =
     settings?.seoDefaults?.defaultDescription ||
-    "Discover residential properties, plots, villas, flats, and independent houses for buying and renting with guidance from KulMitr.";
+    "Discover residential properties, plots, villas, flats, and independent houses for buying and renting with guidance from KulMitra.";
   const ogImageUrl = settings?.seoDefaults?.ogImageUrl || undefined;
 
   const fallbackOrigin = process.env.VERCEL_PROJECT_PRODUCTION_URL

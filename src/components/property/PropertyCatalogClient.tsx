@@ -417,7 +417,7 @@ export function PropertyCatalogClient({
           className="mt-1.5 w-full rounded border border-stone-300 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-forest-700"
         >
           <option value="all">All Sources</option>
-          <option value="kulmitr">KulMitr</option>
+          <option value="kulmitr">KulMitra</option>
           <option value="user">User Listing</option>
         </select>
       </div>
@@ -592,7 +592,7 @@ export function PropertyCatalogClient({
             emptyDescription={
               activeFilterCount > 0
                 ? "Try clearing or widening your search filters to see more available listings."
-                : "New listings from KulMitr and registered owners appear here once published."
+                : "New listings from KulMitra and registered owners appear here once published."
             }
             onResetFilters={activeFilterCount > 0 ? resetFilters : undefined}
             showListCta={activeFilterCount === 0}

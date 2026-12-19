@@ -11,7 +11,7 @@ async function main() {
       { upsert: true }
     );
   }
-  console.info("Ensured default KulMitr site content sections.");
+  console.info("Ensured default KulMitra site content sections.");
   await disconnectDatabase();
 }
 

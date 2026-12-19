@@ -75,7 +75,7 @@ export function HeroRenderer({
   const secondaryCtaHref = String(c.secondaryCtaHref || "/contact");
 
   const imageUrl = String(c.imageUrl || "/images/hero-villa.jpg");
-  const imageAlt = String(c.imageAlt || "KulMitr residential property");
+  const imageAlt = String(c.imageAlt || "KulMitra residential property");
   const backgroundImageUrl = String(
     c.backgroundImageUrl || style.backgroundImageUrl || "/images/hero-villa.jpg"
   );

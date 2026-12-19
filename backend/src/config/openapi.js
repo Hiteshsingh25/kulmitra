@@ -1,10 +1,10 @@
 export const openApiSpec = {
   openapi: "3.0.3",
   info: {
-    title: "KulMitr Real Estate Marketplace API",
+    title: "KulMitra Real Estate Marketplace API",
     version: "2.0.0",
     description:
-      "Phase 2 API for KulMitr brokerage inventory, user property marketplace, enquiries, and single Super Admin management.",
+      "Phase 2 API for KulMitra brokerage inventory, user property marketplace, enquiries, and single Super Admin management.",
   },
   servers: [{ url: "/api/v1" }],
   tags: [
@@ -127,7 +127,7 @@ export const openApiSpec = {
       },
       post: {
         tags: ["Admin"],
-        summary: "Create KulMitr-sourced property",
+        summary: "Create KulMitra-sourced property",
         responses: { 201: { description: "Created" } },
       },
     },

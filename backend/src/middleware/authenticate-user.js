@@ -45,7 +45,7 @@ export async function authenticateUser(req, _res, next) {
         new AppError(
           403,
           "ACCOUNT_SUSPENDED",
-          "Your account is currently suspended. Please contact KulMitr support."
+          "Your account is currently suspended. Please contact KulMitra support."
         )
       );
     }

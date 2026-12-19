@@ -57,7 +57,7 @@ export default function AdminEditPropertyPage() {
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
         <h2 className="font-serif text-3xl font-semibold text-stone-900">
-          Edit Property ({property.source === "kulmitr" ? "KulMitr" : "User Listing"})
+          Edit Property ({property.source === "kulmitr" ? "KulMitra" : "User Listing"})
         </h2>
         <p className="mt-1 text-sm text-stone-600">
           Source remains immutable ({property.source}).

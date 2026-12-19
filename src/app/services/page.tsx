@@ -8,8 +8,8 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   return buildCmsPageMetadata(
     "services",
-    "Services & Property Categories | KulMitr",
-    "Explore property categories and real estate assistance offered by KulMitr across plots, villas, flats, and independent houses."
+    "Services & Property Categories | KulMitra",
+    "Explore property categories and real estate assistance offered by KulMitra across plots, villas, flats, and independent houses."
   );
 }
 

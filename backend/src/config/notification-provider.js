@@ -4,7 +4,7 @@ class ConsoleNotificationProvider {
   async notifyNewEnquiry({ enquiryCode, enquiryType, propertyTitle }) {
     if (!env.isTest) {
       console.info(
-        `[KulMitr Notify] New ${enquiryType} enquiry recorded (${enquiryCode})${
+        `[KulMitra Notify] New ${enquiryType} enquiry recorded (${enquiryCode})${
           propertyTitle ? ` for "${propertyTitle}"` : ""
         }.`
       );

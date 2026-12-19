@@ -164,7 +164,7 @@ export default function AdminWebsiteSeoPage() {
               onChange={(e) =>
                 setSeoDefaults({ ...seoDefaults, canonicalBaseUrl: e.target.value })
               }
-              placeholder="https://kulmitr.com"
+              placeholder="https://kulmitra.com"
               className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
             />
           </div>

@@ -17,7 +17,7 @@ const STEPS = [
     step: "03",
     title: "Move Forward",
     description:
-      "Coordinate property viewings and next steps with the relevant owner, broker, builder, or KulMitr representative.",
+      "Coordinate property viewings and next steps with the relevant owner, broker, builder, or KulMitra representative.",
   },
 ];
 

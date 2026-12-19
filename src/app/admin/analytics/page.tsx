@@ -87,7 +87,7 @@ export default function AdminAnalyticsPage() {
         </h2>
         <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
           <BreakdownCard
-            title="By Source (KulMitr vs User)"
+            title="By Source (KulMitra vs User)"
             rows={data.listings.bySource}
           />
           <BreakdownCard

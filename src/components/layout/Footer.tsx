@@ -91,7 +91,7 @@ export function Footer({
             {footerCfg?.showLogo !== false && (
               <Link
                 href="/"
-                aria-label={`${branding?.websiteName || "KulMitr"} Home`}
+                aria-label={`${branding?.websiteName || "KulMitra"} Home`}
                 className="inline-block"
               >
                 <BrandMark
@@ -104,7 +104,7 @@ export function Footer({
             )}
             <p className="mt-4 max-w-sm text-sm leading-relaxed opacity-80">
               {footerCfg?.description ||
-                "KulMitr is a real-estate brokerage and property marketplace connecting buyers and renters with KulMitr-managed inventory and registered owner listings."}
+                "KulMitra is a real-estate brokerage and property marketplace connecting buyers and renters with KulMitra-managed inventory and registered owner listings."}
             </p>
             {socialEntries.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-3 text-xs">
@@ -190,7 +190,7 @@ export function Footer({
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-stone-800/60 pt-8 text-xs opacity-70 sm:flex-row sm:items-center">
           <p>
             &copy; {currentYear}{" "}
-            {footerCfg?.copyrightText || "KulMitr Real Estate. All rights reserved."}
+            {footerCfg?.copyrightText || "KulMitra Real Estate. All rights reserved."}
           </p>
           <div className="flex items-center gap-6">
             <Link href="/privacy" className="transition-opacity hover:opacity-100">

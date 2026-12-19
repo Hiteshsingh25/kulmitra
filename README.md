@@ -1,11 +1,11 @@
-# KulMitr Real Estate Marketplace & Website CMS
+# KulMitra Real Estate Marketplace & Website CMS
 
-KulMitr is a real-estate brokerage and open property marketplace built with **Next.js 15 (App Router, TypeScript, Tailwind CSS)** and a modular **Express + MongoDB (Mongoose)** backend, complete with an integrated **Super Admin Website CMS**.
+KulMitra is a real-estate brokerage and open property marketplace built with **Next.js 15 (App Router, TypeScript, Tailwind CSS)** and a modular **Express + MongoDB (Mongoose)** backend, complete with an integrated **Super Admin Website CMS**.
 
 ## Architecture Overview
 
 - **Public Website (`/`, `/buy`, `/rent`, `/property/[slug]`, `/services`, `/about`, `/contact`, `/login`, `/register`)**:
-  - Browse published KulMitr brokerage inventory (`source = "kulmitr"`) and approved user-submitted listings (`source = "user"`).
+  - Browse published KulMitra brokerage inventory (`source = "kulmitr"`) and approved user-submitted listings (`source = "user"`).
   - Server-side search, filters, sorting, pagination, and public property/contact enquiry submission.
 - **Regular User Area (`/dashboard`, `/dashboard/properties/new`, `/dashboard/properties/[id]/edit`, `/dashboard/profile`)**:
   - Mobile-number + OTP authentication (HTTP-only signed session cookie).
@@ -13,7 +13,7 @@ KulMitr is a real-estate brokerage and open property marketplace built with **Ne
   - Users can create, view, edit, and soft-delete only their own properties (`status = "pending"` by default until Super Admin approval).
 - **Super Admin Panel (`/admin`, `/admin/login`)**:
   - Separate authentication and session secret for the **single Super Admin** account.
-  - Manage users (suspend/reactivate), all properties & moderation queue, KulMitr inventory, enquiries + internal notes, categories, normalized locations, real MongoDB analytics, and append-only audit logs.
+  - Manage users (suspend/reactivate), all properties & moderation queue, KulMitra inventory, enquiries + internal notes, categories, normalized locations, real MongoDB analytics, and append-only audit logs.
   - **Website Management CMS**: Homepage & Page Section Management (`home`, `buy`, `rent`, `services`, `about`, `contact`), 6-layout Hero Customizer (images, MP4/WebM videos, overlay, typography, lead form), Branding, Header & Footer, Contact Details, Services CRUD, Property Listing Form Config (server-enforced per Sell/Rent and Category), Media Library (magic-byte + dimension/duration validation), Global/Page SEO, Draft -> Desktop/Tablet/Mobile Preview -> Publish workflow, and Revision History Restore.
 
 ## Prerequisites

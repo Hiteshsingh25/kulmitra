@@ -53,7 +53,7 @@ export default function AdminSettingsPage() {
             Super Admin Security
           </h2>
           <p className="mt-1 text-xs text-stone-500">
-            KulMitr enforces a single Super Admin account. Changing your password
+            KulMitra enforces a single Super Admin account. Changing your password
             automatically revokes any other active admin sessions.
           </p>
         </div>

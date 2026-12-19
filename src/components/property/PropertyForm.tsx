@@ -1120,7 +1120,7 @@ export function PropertyForm({
       {mode === "admin" && (
         <div className="space-y-4 border-t border-stone-200 pt-6">
           <h2 className="font-serif text-2xl font-semibold text-stone-900">
-            KulMitr Publishing Controls
+            KulMitra Publishing Controls
           </h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {!isEdit && (
@@ -1224,7 +1224,7 @@ export function PropertyForm({
               : isEdit
                 ? "Save Changes"
                 : mode === "admin"
-                  ? "Create KulMitr Property"
+                  ? "Create KulMitra Property"
                   : "Submit for Review"}
           </span>
         </button>

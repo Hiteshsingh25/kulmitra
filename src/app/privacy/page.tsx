@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "Placeholder Privacy Policy for KulMitr Real Estate Phase 1.",
+  description: "Placeholder Privacy Policy for KulMitra Real Estate Phase 1.",
 };
 
 export default function PrivacyPage() {

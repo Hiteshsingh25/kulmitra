@@ -44,7 +44,7 @@ export function HeroLeadForm({
     if (isPreview) {
       setSuccessMsg(
         config.successMessage ||
-          "Preview mode: Form submissions route to KulMitr Enquiries once published."
+          "Preview mode: Form submissions route to KulMitra Enquiries once published."
       );
       return;
     }
@@ -95,7 +95,7 @@ export function HeroLeadForm({
 
       setSuccessMsg(
         config.successMessage ||
-          "Thank you. Your enquiry has been received by the KulMitr team."
+          "Thank you. Your enquiry has been received by the KulMitra team."
       );
       setValues({});
     } catch (err) {

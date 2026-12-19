@@ -92,7 +92,7 @@ async function apiRequest<T>(
       res.status,
       isProxyDown ? "BACKEND_UNAVAILABLE" : "INVALID_RESPONSE",
       isProxyDown
-        ? "Unable to reach the KulMitr backend API (port 5000). Ensure the backend server is running."
+        ? "Unable to reach the KulMitra backend API (port 5000). Ensure the backend server is running."
         : `Server returned an invalid response (HTTP ${res.status}).`
     );
   }

@@ -174,7 +174,7 @@ export async function verifyOtpChallenge({
     throw new AppError(
       403,
       "ACCOUNT_SUSPENDED",
-      "Your account is suspended. Please contact KulMitr support."
+      "Your account is suspended. Please contact KulMitra support."
     );
   } else if (name && !user.name) {
     user.name = sanitizeText(name);

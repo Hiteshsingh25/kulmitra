@@ -176,7 +176,7 @@ export default function UserDashboardPage() {
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-stone-600">
             Submit a property for sale or rent. New submissions appear under
-            Pending until reviewed by the KulMitr Super Admin.
+            Pending until reviewed by the KulMitra Super Admin.
           </p>
           <Link
             href="/dashboard/properties/new"

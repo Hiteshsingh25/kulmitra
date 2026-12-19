@@ -304,7 +304,7 @@ function WebsitePagesInner() {
       setActivePage(published);
       setHasUnsavedChanges(false);
       setSuccessMsg(
-        `Published "${published.name}" as v${published.version}. Live changes are now visible on the public KulMitr website.`
+        `Published "${published.name}" as v${published.version}. Live changes are now visible on the public KulMitra website.`
       );
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to publish page.");
@@ -367,7 +367,7 @@ function WebsitePagesInner() {
           </h1>
           <p className="mt-1 text-sm text-stone-600">
             Edit sections safely in Draft, preview across Desktop, Tablet & Mobile, then Publish to
-            the live KulMitr website.
+            the live KulMitra website.
             {activePage && (
               <span className="ml-2 inline-flex items-center rounded bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-700">
                 Live v{activePage.version}

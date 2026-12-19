@@ -93,11 +93,11 @@ if (!process.env.VERCEL) {
   ensureDbConnected()
     .then(() => {
       app.listen(env.port, () => {
-        console.info(`KulMitr backend listening on http://127.0.0.1:${env.port}`);
+        console.info(`KulMitra backend listening on http://127.0.0.1:${env.port}`);
       });
     })
     .catch((err) => {
-      console.error("Failed to start KulMitr backend:", err);
+      console.error("Failed to start KulMitra backend:", err);
       process.exit(1);
     });
 }

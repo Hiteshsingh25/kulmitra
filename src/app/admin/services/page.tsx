@@ -148,7 +148,7 @@ export default function AdminServicesPage() {
           Services Management
         </h1>
         <p className="mt-1 text-sm text-stone-600">
-          Manage real estate services actually offered by KulMitr. Active services appear live on
+          Manage real estate services actually offered by KulMitra. Active services appear live on
           the Services page and enabled homepage service sections.
         </p>
       </div>
@@ -312,7 +312,7 @@ export default function AdminServicesPage() {
             </div>
           ) : services.length === 0 ? (
             <div className="p-10 text-center text-sm text-stone-500">
-              No services published yet. Add only services genuinely offered by KulMitr using the
+              No services published yet. Add only services genuinely offered by KulMitra using the
               form on the left.
             </div>
           ) : (

@@ -143,7 +143,7 @@ export default function AdminDashboardPage() {
         { label: "Total Users", value: kpis.totalUsers },
         { label: "New Users (Period)", value: kpis.newUsersInPeriod },
         { label: "Total Properties", value: kpis.totalProperties },
-        { label: "KulMitr Properties", value: kpis.kulmitrProperties },
+        { label: "KulMitra Properties", value: kpis.kulmitrProperties },
         { label: "User-Submitted", value: kpis.userProperties },
         { label: "For Buy", value: kpis.buyCount },
         { label: "For Rent", value: kpis.rentCount },
@@ -225,7 +225,7 @@ export default function AdminDashboardPage() {
             className="mt-1 w-full rounded border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900"
           >
             <option value="all">All Sources</option>
-            <option value="kulmitr">KulMitr</option>
+            <option value="kulmitr">KulMitra</option>
             <option value="user">User Listing</option>
           </select>
         </div>
@@ -285,7 +285,7 @@ export default function AdminDashboardPage() {
               href="/admin/properties/new"
               className="rounded bg-forest-700 px-4 py-2 text-xs font-semibold text-stone-50 hover:bg-forest-800"
             >
-              + Add KulMitr Property
+              + Add KulMitra Property
             </Link>
             <Link
               href="/admin/properties?status=pending"

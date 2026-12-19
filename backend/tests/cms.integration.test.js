@@ -47,7 +47,7 @@ let cityId;
 let localityId;
 const uploadedDiskPaths = [];
 
-describe("KulMitr Website Customization & Admin CMS Integration Tests", () => {
+describe("KulMitra Website Customization & Admin CMS Integration Tests", () => {
   beforeAll(async () => {
     process.env.NODE_ENV = "test";
     process.env.OTP_PROVIDER = "mock";
@@ -315,7 +315,7 @@ describe("KulMitr Website Customization & Admin CMS Integration Tests", () => {
       .send({
         branding: {
           ...DEFAULT_WEBSITE_SETTINGS.branding,
-          websiteName: "KulMitr Estates",
+          websiteName: "KulMitra Estates",
           primaryColor: "#1E3A2F",
         },
         contact: {
@@ -329,7 +329,7 @@ describe("KulMitr Website Customization & Admin CMS Integration Tests", () => {
     const publicSettingsRes = await request(app).get("/api/v1/website/settings");
     expect(publicSettingsRes.status).toBe(200);
     expect(publicSettingsRes.body.data.settings.branding.websiteName).toBe(
-      "KulMitr Estates"
+      "KulMitra Estates"
     );
     expect(publicSettingsRes.body.data.settings.contact.primaryPhone).toBe(
       "+91 98290 99999"

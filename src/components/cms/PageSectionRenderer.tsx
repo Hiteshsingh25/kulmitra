@@ -240,7 +240,7 @@ export function PageSectionRenderer({
                         <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-stone-600">
                           {String(
                             c.exploreDescription ||
-                              "Compare residential categories side by side or speak with KulMitr."
+                              "Compare residential categories side by side or speak with KulMitra."
                           )}
                         </p>
                         <div className="mt-6 flex flex-wrap gap-3">
@@ -320,7 +320,7 @@ export function PageSectionRenderer({
                                 </h2>
                                 <p className="mt-3 text-sm leading-relaxed text-stone-600 sm:text-base">
                                   {cat.description ||
-                                    `Explore published ${cat.name.toLowerCase()} listings on KulMitr.`}
+                                    `Explore published ${cat.name.toLowerCase()} listings on KulMitra.`}
                                 </p>
                                 <div className="mt-6 flex flex-wrap gap-3">
                                   <Link
@@ -462,14 +462,14 @@ export function PageSectionRenderer({
               <div key={section.id} style={sectionStyle}>
                 <FeaturedProperties
                   eyebrow={String(c.eyebrow || "Featured Selection")}
-                  heading={String(c.heading || "Featured properties on KulMitr")}
+                  heading={String(c.heading || "Featured properties on KulMitra")}
                   properties={ctx.featuredProperties || []}
                   emptyTitle={String(
                     c.emptyTitle || "No featured properties selected yet"
                   )}
                   emptyDescription={String(
                     c.emptyDescription ||
-                      "Featured KulMitr and approved marketplace listings will appear here once selected."
+                      "Featured KulMitra and approved marketplace listings will appear here once selected."
                   )}
                   showListCta
                 />
@@ -514,7 +514,7 @@ export function PageSectionRenderer({
                       </p>
                     )}
                     <h2 className="mt-2 font-serif text-3xl font-semibold sm:text-4xl">
-                      {String(c.heading || "Services offered by KulMitr")}
+                      {String(c.heading || "Services offered by KulMitra")}
                     </h2>
                     {Boolean(c.description) && (
                       <p className="mt-3 text-sm opacity-80 sm:text-base">
@@ -525,7 +525,7 @@ export function PageSectionRenderer({
 
                   {services.length === 0 ? (
                     <div className="mt-8 rounded-md border border-dashed border-stone-300 bg-white p-8 text-center text-sm text-stone-600">
-                      No active KulMitr services are published yet. Contact our
+                      No active KulMitra services are published yet. Contact our
                       team directly for property assistance.
                     </div>
                   ) : (
@@ -587,7 +587,7 @@ export function PageSectionRenderer({
                         </p>
                       )}
                       <h2 className="mt-2 font-serif text-3xl font-semibold sm:text-4xl">
-                        {String(c.heading || "List your property with KulMitr")}
+                        {String(c.heading || "List your property with KulMitra")}
                       </h2>
                       {Boolean(c.description) && (
                         <p className="mt-2 text-sm opacity-90 sm:text-base">
@@ -875,7 +875,7 @@ export function PageSectionRenderer({
                         </p>
                       )}
                       <h1 className="mt-2 font-serif text-3xl font-semibold leading-tight sm:text-4xl lg:text-5xl">
-                        {String(c.heading || "About KulMitr")}
+                        {String(c.heading || "About KulMitra")}
                       </h1>
                       {Boolean(c.intro) && (
                         <p className="mt-4 text-base leading-relaxed opacity-85">
@@ -892,7 +892,7 @@ export function PageSectionRenderer({
                       <div className="overflow-hidden rounded-md border border-stone-200 bg-stone-100">
                         <Image
                           src={String(c.imageUrl || "/images/villa-3.jpg")}
-                          alt={String(c.imageAlt || "KulMitr architecture")}
+                          alt={String(c.imageAlt || "KulMitra architecture")}
                           width={1200}
                           height={800}
                           className="aspect-[16/10] w-full object-cover"

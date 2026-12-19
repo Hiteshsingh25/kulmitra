@@ -46,7 +46,7 @@ export async function generateMetadata({
       title: `${property.title} — ${location}`,
       description: property.description,
       openGraph: {
-        title: `${property.title} | KulMitr`,
+        title: `${property.title} | KulMitra`,
         description: property.description,
         images: property.images[0]?.url ? [property.images[0].url] : undefined,
       },

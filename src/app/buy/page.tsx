@@ -8,8 +8,8 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   return buildCmsPageMetadata(
     "buy",
-    "For Buy | KulMitr",
-    "Browse published plots, villas, flats, independent houses, and residential properties for sale from KulMitr and registered owners."
+    "For Buy | KulMitra",
+    "Browse published plots, villas, flats, independent houses, and residential properties for sale from KulMitra and registered owners."
   );
 }
 

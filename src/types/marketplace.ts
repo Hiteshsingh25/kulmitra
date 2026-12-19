@@ -314,7 +314,7 @@ export interface PublicProperty {
   description: string;
   purpose: PropertyPurpose;
   source: PropertySource;
-  sourceLabel: "KulMitr" | "User Listing";
+  sourceLabel: "KulMitra" | "User Listing";
   categoryId: string | null;
   propertyTypeLabel: string;
   salePrice: number | null;

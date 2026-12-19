@@ -36,7 +36,7 @@ export default function AdminWebsiteBrandingPage() {
     try {
       const updated = await updateAdminWebsiteSettings({ branding });
       setBranding(updated.data.settings.branding);
-      setSuccessMsg("Branding settings saved and applied across the KulMitr website.");
+      setSuccessMsg("Branding settings saved and applied across the KulMitra website.");
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to update branding settings.");
     } finally {
@@ -64,7 +64,7 @@ export default function AdminWebsiteBrandingPage() {
             Branding & Visual Identity
           </h1>
           <p className="mt-1 text-sm text-stone-600">
-            Manage the KulMitr logo, favicon, brand color palette, and supported typography.
+            Manage the KulMitra logo, favicon, brand color palette, and supported typography.
           </p>
         </div>
         <button
@@ -119,7 +119,7 @@ export default function AdminWebsiteBrandingPage() {
               type="text"
               value={branding.logoUrl}
               onChange={(e) => setBranding({ ...branding, logoUrl: e.target.value })}
-              placeholder="Optional uploaded logo URL (uses KulMitr monogram if empty)"
+              placeholder="Optional uploaded logo URL (uses KulMitra monogram if empty)"
               className="flex-1 rounded-md border border-stone-300 px-3 py-2 text-sm"
             />
             <button

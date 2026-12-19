@@ -111,10 +111,10 @@ export function HeroEditorPanel({ section, onChange }: HeroEditorPanelProps) {
     position: "right",
     width: "md",
     title: "Request a Property Callback",
-    description: "Share your requirement and the KulMitr team will assist you.",
+    description: "Share your requirement and the KulMitra team will assist you.",
     submitButtonText: "Request Callback",
     successMessage:
-      "Thank you. Your enquiry has been received by the KulMitr team.",
+      "Thank you. Your enquiry has been received by the KulMitra team.",
     fields: DEFAULT_LEAD_FIELDS,
   };
 
@@ -658,7 +658,7 @@ export function HeroEditorPanel({ section, onChange }: HeroEditorPanelProps) {
               <span>Enable Lead Generation Form inside Hero</span>
             </label>
             <span className="text-[11px] text-stone-500">
-              Submits directly into KulMitr Enquiries
+              Submits directly into KulMitra Enquiries
             </span>
           </div>
 

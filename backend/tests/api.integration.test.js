@@ -22,7 +22,7 @@ let categoryFlatId;
 let cityId;
 let localityId;
 
-describe("KulMitr Phase 2 API Integration Tests", () => {
+describe("KulMitra Phase 2 API Integration Tests", () => {
   beforeAll(async () => {
     process.env.NODE_ENV = "test";
     process.env.OTP_PROVIDER = "mock";
@@ -267,11 +267,11 @@ describe("KulMitr Phase 2 API Integration Tests", () => {
     // Re-approve for suspension test
     await adminAgent.post(`/api/v1/admin/properties/${propA._id}/approve`);
 
-    // 15. Super Admin creates KulMitr inventory (rent) and verifies mark-sold is rejected on rent
+    // 15. Super Admin creates KulMitra inventory (rent) and verifies mark-sold is rejected on rent
     const kulmitrRent = await adminAgent.post("/api/v1/admin/properties").send({
       purpose: "rent",
       categoryId: categoryFlatId,
-      title: "KulMitr Managed 2 BHK Lease",
+      title: "KulMitra Managed 2 BHK Lease",
       description:
         "Managed residential flat available for long-term lease with transparent terms.",
       monthlyRent: 45000,

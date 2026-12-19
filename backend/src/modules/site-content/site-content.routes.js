@@ -14,7 +14,7 @@ export const DEFAULT_SITE_CONTENT = {
     eyebrow: "FIND A PLACE TO CALL YOUR OWN",
     headline: "The right property. The right move.",
     subtitle:
-      "Explore thoughtfully selected properties for buying and renting, with guidance from the KulMitr team.",
+      "Explore thoughtfully selected properties for buying and renting, with guidance from the KulMitra team.",
     primaryCtaLabel: "Explore Properties",
     secondaryCtaLabel: "Talk to Our Team",
     showFeaturedSection: true,
@@ -23,30 +23,30 @@ export const DEFAULT_SITE_CONTENT = {
   about: {
     headline: "Making property discovery straightforward and trustworthy.",
     intro:
-      "KulMitr operates as both a real-estate brokerage and an open property marketplace where registered owners and KulMitr representatives showcase properties for buying and renting.",
+      "KulMitra operates as both a real-estate brokerage and an open property marketplace where registered owners and KulMitra representatives showcase properties for buying and renting.",
     details:
-      "Every property listing goes through moderation review before appearing publicly, while enquiries are coordinated directly through KulMitr.",
+      "Every property listing goes through moderation review before appearing publicly, while enquiries are coordinated directly through KulMitra.",
   },
   services: {
     headline: "Property categories & guided discovery",
     intro:
-      "KulMitr supports buyers, renters, and property owners—connecting home seekers with plots, villas, flats, and independent houses.",
+      "KulMitra supports buyers, renters, and property owners—connecting home seekers with plots, villas, flats, and independent houses.",
   },
   contact: {
     phone: "+91 00000 00000",
-    email: "hello@kulmitr.example",
+    email: "hello@kulmitra.com",
     officeAddress: "Office address to be confirmed",
     isPlaceholderNotice: true,
   },
   footer: {
     description:
-      "KulMitr is a real-estate brokerage and property marketplace connecting buyers and renters with KulMitr-managed inventory and registered owner listings.",
-    copyrightName: "KulMitr Real Estate",
+      "KulMitra is a real-estate brokerage and property marketplace connecting buyers and renters with KulMitra-managed inventory and registered owner listings.",
+    copyrightName: "KulMitra Real Estate",
   },
   seo: {
-    siteTitle: "KulMitr | Real Estate Brokerage & Property Discovery",
+    siteTitle: "KulMitra | Real Estate Brokerage & Property Discovery",
     siteDescription:
-      "Discover residential plots, villas, flats, and independent houses for buying and renting on KulMitr.",
+      "Discover residential plots, villas, flats, and independent houses for buying and renting on KulMitra.",
   },
   banner: {
     enabled: false,

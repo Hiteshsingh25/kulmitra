@@ -39,7 +39,7 @@ router.post(
         req.validatedBody,
         req.requestId
       );
-      return sendSuccess(res, { property }, "KulMitr property created.", 201);
+      return sendSuccess(res, { property }, "KulMitra property created.", 201);
     } catch (err) {
       return next(err);
     }

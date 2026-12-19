@@ -11,10 +11,10 @@ export default function AdminAddPropertyPage() {
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
         <h2 className="font-serif text-3xl font-semibold text-stone-900">
-          Add KulMitr Inventory Property
+          Add KulMitra Inventory Property
         </h2>
         <p className="mt-1 text-sm text-stone-600">
-          Properties created here are marked with source <strong>KulMitr</strong>{" "}
+          Properties created here are marked with source <strong>KulMitra</strong>{" "}
           and have no regular user owner.
         </p>
       </div>
