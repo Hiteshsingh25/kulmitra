@@ -75,8 +75,34 @@ export const openApiSpec = {
     "/enquiries": {
       post: {
         tags: ["Public"],
-        summary: "Submit a property enquiry",
+        summary: "Submit a property enquiry or callback request",
         responses: { 201: { description: "Enquiry saved" } },
+      },
+    },
+    "/enquiries/track": {
+      post: {
+        tags: ["Public"],
+        summary: "Track callback/enquiry status using reference code and mobile",
+        responses: { 200: { description: "Enquiry status" }, 404: { description: "Not found" } },
+      },
+    },
+    "/chat/threads": {
+      get: {
+        tags: ["User"],
+        summary: "List user property chat threads",
+        responses: { 200: { description: "Chat threads" } },
+      },
+      post: {
+        tags: ["User"],
+        summary: "Start or open a property chat thread (phone numbers blocked)",
+        responses: { 201: { description: "Chat thread created" } },
+      },
+    },
+    "/users/me/callbacks": {
+      get: {
+        tags: ["User"],
+        summary: "List signed-in user's callback requests and status",
+        responses: { 200: { description: "User callbacks" } },
       },
     },
     "/contact": {

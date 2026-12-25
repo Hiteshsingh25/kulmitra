@@ -1,5 +1,11 @@
 import {
+  CallbackEnquiryItem,
+  CallbackStatus,
+  CallbackTimeSlot,
   CategoryItem,
+  ChatMessageItem,
+  ChatThreadItem,
+  ChatThreadStatus,
   CityItem,
   EnquiryStatus,
   LocalityItem,
@@ -241,11 +247,32 @@ export async function submitPropertyEnquiry(payload: {
   email?: string;
   message?: string;
   contactIntent?: "callback" | "contact";
+  preferredTimeSlot?: CallbackTimeSlot;
+  preferredDate?: string;
 }) {
   return apiRequest<{
     message: string;
-    data: { enquiryCode: string; status: string; createdAt: string };
+    data: {
+      enquiryCode: string;
+      status: string;
+      callbackStatus: CallbackStatus;
+      preferredTimeSlot: CallbackTimeSlot;
+      preferredDate: string | null;
+      createdAt: string;
+    };
   }>("/enquiries", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function trackCallbackRequest(payload: {
+  enquiryCode: string;
+  mobile: string;
+}) {
+  return apiRequest<{
+    data: { enquiry: CallbackEnquiryItem };
+  }>("/enquiries/track", {
     method: "POST",
     body: JSON.stringify(payload),
   });
@@ -376,6 +403,75 @@ export async function deleteMyProperty(id: string) {
     `/users/me/properties/${encodeURIComponent(id)}`,
     { method: "DELETE" }
   );
+}
+
+export async function fetchMyCallbacks(params: {
+  callbackStatus?: string;
+  page?: number;
+  limit?: number;
+} = {}) {
+  return apiRequest<{
+    data: CallbackEnquiryItem[];
+    pagination: PaginationMeta;
+  }>(`/users/me/callbacks${buildQuery(params)}`);
+}
+
+export async function cancelMyCallback(id: string) {
+  return apiRequest<{
+    data: { callback: CallbackEnquiryItem };
+    message: string;
+  }>(`/users/me/callbacks/${encodeURIComponent(id)}/cancel`, {
+    method: "PATCH",
+  });
+}
+
+// ==================== USER CHAT ====================
+
+export async function fetchChatUnreadCount(): Promise<number> {
+  const res = await apiRequest<{ data: { unreadCount: number } }>(
+    "/chat/unread-count"
+  );
+  return res.data.unreadCount;
+}
+
+export async function fetchMyChatThreads(params: {
+  propertyId?: string;
+  page?: number;
+  limit?: number;
+} = {}) {
+  return apiRequest<{
+    data: ChatThreadItem[];
+    pagination: PaginationMeta;
+  }>(`/chat/threads${buildQuery(params)}`);
+}
+
+export async function startOrOpenPropertyChat(payload: {
+  propertyId: string;
+  initialMessage?: string;
+}) {
+  return apiRequest<{
+    message: string;
+    data: { thread: ChatThreadItem; messages: ChatMessageItem[] };
+  }>("/chat/threads", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchChatThreadMessages(threadId: string) {
+  return apiRequest<{
+    data: { thread: ChatThreadItem; messages: ChatMessageItem[] };
+  }>(`/chat/threads/${encodeURIComponent(threadId)}/messages`);
+}
+
+export async function sendChatMessage(threadId: string, body: string) {
+  return apiRequest<{
+    message: string;
+    data: { message: ChatMessageItem; thread: ChatThreadItem };
+  }>(`/chat/threads/${encodeURIComponent(threadId)}/messages`, {
+    method: "POST",
+    body: JSON.stringify({ body }),
+  });
 }
 
 export async function uploadPropertyImages(
@@ -659,6 +755,8 @@ export async function fetchAdminEnquiries(params: {
   enquiryType?: string;
   purpose?: string;
   source?: string;
+  contactIntent?: string;
+  callbackStatus?: string;
   q?: string;
   page?: number;
   limit?: number;
@@ -673,6 +771,11 @@ export async function fetchAdminEnquiries(params: {
       mobile: string;
       email?: string;
       message?: string;
+      preferredTimeSlot?: CallbackTimeSlot;
+      preferredDate?: string;
+      callbackStatus?: CallbackStatus;
+      scheduledCallbackAt?: string | null;
+      callbackStatusNote?: string;
       status: EnquiryStatus;
       propertyId?: string;
       propertySnapshot?: {
@@ -707,6 +810,23 @@ export async function updateAdminEnquiryStatus(
   );
 }
 
+export async function updateAdminEnquiryCallback(
+  id: string,
+  payload: {
+    callbackStatus: CallbackStatus;
+    scheduledCallbackAt?: string | null;
+    callbackStatusNote?: string;
+  }
+) {
+  return apiRequest<{ message: string }>(
+    `/admin/enquiries/${encodeURIComponent(id)}/callback`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
 export async function addAdminEnquiryNote(id: string, note: string) {
   return apiRequest<{ message: string }>(
     `/admin/enquiries/${encodeURIComponent(id)}/notes`,
@@ -715,6 +835,48 @@ export async function addAdminEnquiryNote(id: string, note: string) {
       body: JSON.stringify({ note }),
     }
   );
+}
+
+export async function fetchAdminChatThreads(params: {
+  ownerType?: "kulmitr" | "user";
+  status?: ChatThreadStatus;
+  q?: string;
+  page?: number;
+  limit?: number;
+} = {}) {
+  return apiRequest<{
+    data: ChatThreadItem[];
+    pagination: PaginationMeta;
+  }>(`/admin/chat/threads${buildQuery(params)}`);
+}
+
+export async function fetchAdminChatMessages(threadId: string) {
+  return apiRequest<{
+    data: { thread: ChatThreadItem; messages: ChatMessageItem[] };
+  }>(`/admin/chat/threads/${encodeURIComponent(threadId)}/messages`);
+}
+
+export async function sendAdminChatMessage(threadId: string, body: string) {
+  return apiRequest<{
+    message: string;
+    data: { message: ChatMessageItem; thread: ChatThreadItem };
+  }>(`/admin/chat/threads/${encodeURIComponent(threadId)}/messages`, {
+    method: "POST",
+    body: JSON.stringify({ body }),
+  });
+}
+
+export async function updateAdminChatThreadStatus(
+  threadId: string,
+  status: ChatThreadStatus
+) {
+  return apiRequest<{
+    message: string;
+    data: { thread: ChatThreadItem };
+  }>(`/admin/chat/threads/${encodeURIComponent(threadId)}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
 }
 
 export async function fetchAdminCategories() {

@@ -45,6 +45,12 @@ const enquirySchema = new mongoose.Schema(
       default: null,
       index: true,
     },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+      index: true,
+    },
     propertySnapshot: {
       title: { type: String, default: undefined },
       slug: { type: String, default: undefined },
@@ -75,6 +81,33 @@ const enquirySchema = new mongoose.Schema(
       type: String,
       trim: true,
       maxlength: 2000,
+      default: "",
+    },
+    preferredTimeSlot: {
+      type: String,
+      enum: ["anytime", "morning", "afternoon", "evening"],
+      default: "anytime",
+    },
+    preferredDate: {
+      type: String,
+      trim: true,
+      maxlength: 40,
+      default: undefined,
+    },
+    callbackStatus: {
+      type: String,
+      enum: ["requested", "scheduled", "completed", "missed", "cancelled"],
+      default: "requested",
+      index: true,
+    },
+    scheduledCallbackAt: {
+      type: Date,
+      default: null,
+    },
+    callbackStatusNote: {
+      type: String,
+      trim: true,
+      maxlength: 500,
       default: "",
     },
     status: {

@@ -8,6 +8,7 @@ import {
   ChevronDown,
   LayoutDashboard,
   Menu,
+  MessageCircle,
   Plus,
   X,
 } from "lucide-react";
@@ -294,6 +295,13 @@ export function Header({
           {user ? (
             <div className="flex items-center gap-2">
               <Link
+                href="/dashboard/chat"
+                className="inline-flex items-center gap-1.5 rounded border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-800 hover:bg-stone-100"
+              >
+                <MessageCircle className="h-3.5 w-3.5 text-forest-700" aria-hidden="true" />
+                <span>Chat</span>
+              </Link>
+              <Link
                 href="/dashboard"
                 className="inline-flex items-center gap-1.5 rounded border border-forest-700 bg-forest-700 px-3.5 py-2 text-xs font-medium text-stone-50 hover:bg-forest-800"
               >
@@ -428,6 +436,20 @@ export function Header({
                     className="flex items-center justify-center rounded bg-forest-700 px-3 py-2 text-sm font-medium text-stone-50"
                   >
                     My Properties
+                  </Link>
+                  <Link
+                    href="/dashboard/chat"
+                    className="flex items-center justify-center rounded border border-stone-300 bg-white px-3 py-2 text-sm font-medium text-stone-800 hover:bg-stone-100"
+                  >
+                    Messages
+                  </Link>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    href="/dashboard/callbacks"
+                    className="flex items-center justify-center rounded border border-stone-300 bg-white px-3 py-2 text-sm font-medium text-stone-800 hover:bg-stone-100"
+                  >
+                    Callbacks
                   </Link>
                   <button
                     type="button"

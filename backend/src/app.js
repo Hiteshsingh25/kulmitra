@@ -26,6 +26,7 @@ import {
   publicContactRouter,
   publicEnquiryRouter,
 } from "./modules/enquiries/enquiries.routes.js";
+import { adminChatRouter, userChatRouter } from "./modules/chat/chat.routes.js";
 import adminUsersRoutes from "./modules/users/users.admin.routes.js";
 import {
   adminSiteContentRouter,
@@ -124,6 +125,7 @@ export function createApp() {
 
   // Regular User Area
   v1.use("/users", userPropertiesRoutes);
+  v1.use("/chat", userChatRouter);
 
   // Uploads (User & Super Admin)
   v1.use("/uploads", uploadsRoutes);
@@ -134,6 +136,7 @@ export function createApp() {
   v1.use("/admin/users", adminUsersRoutes);
   v1.use("/admin/properties", adminPropertiesRoutes);
   v1.use("/admin/enquiries", adminEnquiryRouter);
+  v1.use("/admin/chat", adminChatRouter);
   v1.use("/admin/categories", adminCategoryRouter);
   v1.use("/admin/locations", adminLocationRouter);
   v1.use("/admin/site-content", adminSiteContentRouter);

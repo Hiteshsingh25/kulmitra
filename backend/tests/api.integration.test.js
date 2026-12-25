@@ -236,26 +236,74 @@ describe("KulMitra Phase 2 API Integration Tests", () => {
     expect(listedItem.sourceLabel).toBe("User Listing");
     expect(listedItem.ownerUserId).toBeUndefined();
 
-    // 13. Public visitor submits enquiry -> saved, internalNotes omitted; admin adds note
+    // 13. Public visitor submits callback enquiry -> saved with preferredTimeSlot, trackable; admin updates callback & adds note
     const enquiryRes = await request(app).post("/api/v1/enquiries").send({
       propertyId: propA._id,
       customerName: "Vikram Patel",
       mobile: "9811122233",
       email: "vikram@example.com",
+      contactIntent: "callback",
+      preferredTimeSlot: "morning",
+      preferredDate: "2027-01-15",
       message: "Interested in viewing this apartment.",
     });
     expect(enquiryRes.status).toBe(201);
     expect(enquiryRes.body.data.enquiryCode).toMatch(/^KM-ENQ-/);
+    expect(enquiryRes.body.data.callbackStatus).toBe("requested");
+    expect(enquiryRes.body.data.preferredTimeSlot).toBe("morning");
     expect(enquiryRes.body.data.internalNotes).toBeUndefined();
+
+    const trackRes = await request(app).post("/api/v1/enquiries/track").send({
+      enquiryCode: enquiryRes.body.data.enquiryCode,
+      mobile: "9811122233",
+    });
+    expect(trackRes.status).toBe(200);
+    expect(trackRes.body.data.enquiry.callbackStatus).toBe("requested");
 
     const adminEnquiries = await adminAgent.get("/api/v1/admin/enquiries");
     expect(adminEnquiries.body.data.length).toBe(1);
     const enqId = adminEnquiries.body.data[0]._id;
 
+    const cbUpdateRes = await adminAgent
+      .patch(`/api/v1/admin/enquiries/${enqId}/callback`)
+      .send({
+        callbackStatus: "scheduled",
+        callbackStatusNote: "Call scheduled at 10:30 AM.",
+      });
+    expect(cbUpdateRes.status).toBe(200);
+
     const noteRes = await adminAgent
       .post(`/api/v1/admin/enquiries/${enqId}/notes`)
       .send({ note: "Called visitor; visit scheduled." });
     expect(noteRes.status).toBe(201);
+
+    // 13b. Chat feature: User B chats with User A on propA; phone numbers are blocked and mobiles are never exposed
+    const selfChatRes = await userAAgent
+      .post("/api/v1/chat/threads")
+      .send({ propertyId: propA._id });
+    expect(selfChatRes.status).toBe(400);
+    expect(selfChatRes.body.code).toBe("CANNOT_CHAT_OWN_PROPERTY");
+
+    const startChatRes = await userBAgent
+      .post("/api/v1/chat/threads")
+      .send({
+        propertyId: propA._id,
+        initialMessage: "Hi, is this apartment still available?",
+      });
+    expect(startChatRes.status).toBe(201);
+    const threadId = startChatRes.body.data.thread.id;
+    expect(JSON.stringify(startChatRes.body.data)).not.toContain("9876543210");
+
+    const blockedPhoneChat = await userBAgent
+      .post(`/api/v1/chat/threads/${threadId}/messages`)
+      .send({ body: "Call me on 9876543210" });
+    expect(blockedPhoneChat.status).toBe(400);
+    expect(blockedPhoneChat.body.code).toBe("PHONE_NUMBER_BLOCKED");
+
+    const ownerReplyRes = await userAAgent
+      .post(`/api/v1/chat/threads/${threadId}/messages`)
+      .send({ body: "Yes, it is available for visit this weekend." });
+    expect(ownerReplyRes.status).toBe(201);
 
     // 14. Material edit by User A sends published listing back to pending
     const editMine = await userAAgent

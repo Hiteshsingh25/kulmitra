@@ -1,11 +1,12 @@
 import { Router } from "express";
 import { z } from "zod";
+import { Enquiry } from "../../models/Enquiry.js";
 import { City } from "../../models/Location.js";
 import { User } from "../../models/User.js";
 import { authenticateUser } from "../../middleware/authenticate-user.js";
 import { validateBody } from "../../middleware/validate-request.js";
 import { AppError, sendList, sendSuccess } from "../../utils/errors.js";
-import { isValidObjectId, sanitizeText } from "../../utils/validators.js";
+import { isValidObjectId, parsePagination, sanitizeText } from "../../utils/validators.js";
 import {
   createUserProperty,
   getUserPropertyById,
@@ -150,6 +151,79 @@ router.delete("/me/properties/:id", async (req, res, next) => {
   try {
     await softDeleteUserProperty(req.user._id, req.params.id, req.requestId);
     return sendSuccess(res, {}, "Property deleted.");
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get("/me/callbacks", async (req, res, next) => {
+  try {
+    const { page, limit, skip } = parsePagination(req.query, 20, 100);
+    const filter = {
+      enquiryType: "property",
+      $or: [{ userId: req.user._id }, { mobile: req.user.mobile }],
+    };
+
+    if (
+      req.query.callbackStatus &&
+      ["requested", "scheduled", "completed", "missed", "cancelled"].includes(
+        String(req.query.callbackStatus)
+      )
+    ) {
+      filter.callbackStatus = String(req.query.callbackStatus);
+    }
+
+    const [items, total] = await Promise.all([
+      Enquiry.find(filter)
+        .select("-internalNotes")
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Enquiry.countDocuments(filter),
+    ]);
+
+    return sendList(res, items, {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.patch("/me/callbacks/:id/cancel", async (req, res, next) => {
+  try {
+    if (!isValidObjectId(req.params.id)) {
+      return next(new AppError(400, "INVALID_ID", "Invalid callback ID."));
+    }
+
+    const enquiry = await Enquiry.findOne({
+      _id: req.params.id,
+      enquiryType: "property",
+      $or: [{ userId: req.user._id }, { mobile: req.user.mobile }],
+    }).select("-internalNotes");
+
+    if (!enquiry) {
+      return next(new AppError(404, "NOT_FOUND", "Callback request not found."));
+    }
+
+    if (!["requested", "scheduled"].includes(enquiry.callbackStatus)) {
+      return next(
+        new AppError(
+          400,
+          "CANNOT_CANCEL_CALLBACK",
+          `Cannot cancel a callback that is already ${enquiry.callbackStatus}.`
+        )
+      );
+    }
+
+    enquiry.callbackStatus = "cancelled";
+    await enquiry.save();
+
+    return sendSuccess(res, { callback: enquiry }, "Callback request cancelled.");
   } catch (err) {
     return next(err);
   }

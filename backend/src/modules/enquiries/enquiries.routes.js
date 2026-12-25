@@ -5,6 +5,7 @@ import { notificationProvider } from "../../config/notification-provider.js";
 import { Enquiry } from "../../models/Enquiry.js";
 import { Property } from "../../models/Property.js";
 import { authenticateSuperAdmin } from "../../middleware/authenticate-super-admin.js";
+import { optionalAuthenticateUser } from "../../middleware/authenticate-user.js";
 import { publicEnquiryLimiter } from "../../middleware/rate-limit.js";
 import { validateBody } from "../../middleware/validate-request.js";
 import { recordAuditEvent } from "../../utils/audit.js";
@@ -26,6 +27,16 @@ const createPropertyEnquirySchema = z.object({
     .optional(),
   message: z.string().trim().max(2000).optional(),
   contactIntent: z.enum(["callback", "contact"]).optional(),
+  preferredTimeSlot: z
+    .enum(["anytime", "morning", "afternoon", "evening"])
+    .optional()
+    .default("anytime"),
+  preferredDate: z.string().trim().max(40).optional(),
+});
+
+const trackCallbackSchema = z.object({
+  enquiryCode: z.string().trim().min(4, "Reference code is required.").max(40),
+  mobile: z.string().trim().min(7, "Mobile number is required.").max(20),
 });
 
 const createContactRequestSchema = z.object({
@@ -48,6 +59,12 @@ const adminNoteSchema = z.object({
   note: z.string().trim().min(2, "Note cannot be empty.").max(1000),
 });
 
+const adminCallbackUpdateSchema = z.object({
+  callbackStatus: z.enum(["requested", "scheduled", "completed", "missed", "cancelled"]),
+  scheduledCallbackAt: z.union([z.string().trim(), z.null()]).optional(),
+  callbackStatusNote: z.string().trim().max(500).optional(),
+});
+
 async function generateEnquiryCode() {
   const random = crypto.randomInt(100000, 999999);
   return `KM-ENQ-${random}`;
@@ -58,6 +75,7 @@ export const publicEnquiryRouter = Router();
 publicEnquiryRouter.post(
   "/",
   publicEnquiryLimiter,
+  optionalAuthenticateUser,
   validateBody(createPropertyEnquirySchema),
   async (req, res, next) => {
     try {
@@ -89,12 +107,14 @@ publicEnquiryRouter.post(
         );
       }
 
+      const contactIntent = body.contactIntent || "callback";
       const enquiryCode = await generateEnquiryCode();
       const created = await Enquiry.create({
         enquiryCode,
         enquiryType: "property",
-        contactIntent: body.contactIntent || "callback",
+        contactIntent,
         propertyId: property._id,
+        userId: req.user?._id || null,
         propertySnapshot: {
           title: property.title,
           slug: property.slug,
@@ -107,6 +127,11 @@ publicEnquiryRouter.post(
         mobile: normalizedMobile,
         email: body.email ? body.email.toLowerCase() : undefined,
         message: sanitizeText(body.message || ""),
+        preferredTimeSlot: body.preferredTimeSlot || "anytime",
+        preferredDate: body.preferredDate
+          ? sanitizeText(body.preferredDate)
+          : undefined,
+        callbackStatus: "requested",
         status: "new",
       });
 
@@ -126,11 +151,67 @@ publicEnquiryRouter.post(
         {
           enquiryCode: created.enquiryCode,
           status: created.status,
+          callbackStatus: created.callbackStatus,
+          preferredTimeSlot: created.preferredTimeSlot,
+          preferredDate: created.preferredDate || null,
           createdAt: created.createdAt,
         },
-        `Enquiry submitted (Ref: ${created.enquiryCode}). Our KulMitra team will contact you shortly.`,
+        contactIntent === "callback"
+          ? `Callback requested (Ref: ${created.enquiryCode}). Track status anytime using your reference code.`
+          : `Enquiry submitted (Ref: ${created.enquiryCode}). Our KulMitra team will contact you shortly.`,
         201
       );
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+publicEnquiryRouter.post(
+  "/track",
+  publicEnquiryLimiter,
+  validateBody(trackCallbackSchema),
+  async (req, res, next) => {
+    try {
+      const { enquiryCode, mobile } = req.validatedBody;
+      const normalizedMobile = normalizeMobile(mobile);
+      if (!normalizedMobile) {
+        return next(
+          new AppError(400, "INVALID_MOBILE", "Please enter a valid mobile number.")
+        );
+      }
+
+      const enquiry = await Enquiry.findOne({
+        enquiryCode: enquiryCode.toUpperCase(),
+        mobile: normalizedMobile,
+      }).lean();
+
+      if (!enquiry) {
+        return next(
+          new AppError(
+            404,
+            "CALLBACK_NOT_FOUND",
+            "No callback or enquiry matched that reference code and mobile number."
+          )
+        );
+      }
+
+      return sendSuccess(res, {
+        enquiry: {
+          enquiryCode: enquiry.enquiryCode,
+          enquiryType: enquiry.enquiryType,
+          contactIntent: enquiry.contactIntent,
+          status: enquiry.status,
+          callbackStatus: enquiry.callbackStatus || "requested",
+          preferredTimeSlot: enquiry.preferredTimeSlot || "anytime",
+          preferredDate: enquiry.preferredDate || null,
+          scheduledCallbackAt: enquiry.scheduledCallbackAt || null,
+          callbackStatusNote: enquiry.callbackStatusNote || "",
+          propertySnapshot: enquiry.propertySnapshot || null,
+          createdAt: enquiry.createdAt,
+          updatedAt: enquiry.updatedAt,
+        },
+      });
     } catch (err) {
       return next(err);
     }
@@ -236,6 +317,22 @@ adminEnquiryRouter.get("/", async (req, res, next) => {
       ["kulmitr", "user"].includes(String(req.query.source))
     ) {
       filter["propertySnapshot.source"] = String(req.query.source);
+    }
+    if (
+      req.query.contactIntent &&
+      ["callback", "contact", "buying", "renting", "selling", "general"].includes(
+        String(req.query.contactIntent)
+      )
+    ) {
+      filter.contactIntent = String(req.query.contactIntent);
+    }
+    if (
+      req.query.callbackStatus &&
+      ["requested", "scheduled", "completed", "missed", "cancelled"].includes(
+        String(req.query.callbackStatus)
+      )
+    ) {
+      filter.callbackStatus = String(req.query.callbackStatus);
     }
     if (req.query.q && String(req.query.q).trim()) {
       const regex = new RegExp(escapeRegex(String(req.query.q).trim()), "i");
@@ -349,6 +446,73 @@ adminEnquiryRouter.post(
       });
 
       return sendSuccess(res, { enquiry }, "Internal note added.", 201);
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+adminEnquiryRouter.patch(
+  "/:id/callback",
+  validateBody(adminCallbackUpdateSchema),
+  async (req, res, next) => {
+    try {
+      if (!isValidObjectId(req.params.id)) {
+        return next(new AppError(400, "INVALID_ID", "Invalid enquiry ID."));
+      }
+      const enquiry = await Enquiry.findById(req.params.id);
+      if (!enquiry) {
+        return next(new AppError(404, "NOT_FOUND", "Enquiry not found."));
+      }
+
+      const beforeCallbackStatus = enquiry.callbackStatus;
+      enquiry.callbackStatus = req.validatedBody.callbackStatus;
+
+      if (req.validatedBody.scheduledCallbackAt !== undefined) {
+        if (
+          req.validatedBody.scheduledCallbackAt === null ||
+          req.validatedBody.scheduledCallbackAt === ""
+        ) {
+          enquiry.scheduledCallbackAt = null;
+        } else {
+          const parsed = new Date(req.validatedBody.scheduledCallbackAt);
+          if (Number.isNaN(parsed.getTime())) {
+            return next(
+              new AppError(400, "INVALID_DATE", "Invalid scheduled callback date/time.")
+            );
+          }
+          enquiry.scheduledCallbackAt = parsed;
+        }
+      }
+
+      if (req.validatedBody.callbackStatusNote !== undefined) {
+        enquiry.callbackStatusNote = sanitizeText(
+          req.validatedBody.callbackStatusNote
+        );
+      }
+
+      // Sync overall enquiry status when callback progresses
+      if (
+        enquiry.callbackStatus === "completed" &&
+        enquiry.status === "new"
+      ) {
+        enquiry.status = "contacted";
+      }
+
+      await enquiry.save();
+
+      await recordAuditEvent({
+        actorType: "admin",
+        actorId: req.superAdmin._id,
+        action: "ENQUIRY_CALLBACK_UPDATED",
+        entityType: "enquiry",
+        entityId: enquiry._id,
+        requestId: req.requestId,
+        beforeSummary: { callbackStatus: beforeCallbackStatus },
+        afterSummary: { callbackStatus: enquiry.callbackStatus },
+      });
+
+      return sendSuccess(res, { enquiry }, "Callback status updated.");
     } catch (err) {
       return next(err);
     }

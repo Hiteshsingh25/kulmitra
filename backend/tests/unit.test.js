@@ -8,6 +8,10 @@ import {
   verifyUserToken,
 } from "../src/utils/tokens.js";
 import { normalizeMobile, sanitizeText } from "../src/utils/validators.js";
+import {
+  detectBlockedContactInfo,
+  maskPhoneNumbers,
+} from "../src/utils/chat-moderation.js";
 
 describe("Backend Unit Tests", () => {
   it("normalizes Indian and international mobile numbers and rejects invalid ones", () => {
@@ -64,5 +68,29 @@ describe("Backend Unit Tests", () => {
     expect(sanitizeText('<script>alert(1)</script>Hello <b>World</b>')).toBe(
       "Hello World"
     );
+  });
+
+  it("blocks and masks phone numbers and contact links in chat without false positives on prices or area", () => {
+    expect(detectBlockedContactInfo("Call me at 9876543210").blocked).toBe(true);
+    expect(detectBlockedContactInfo("Reach me on +91 98765-43210").blocked).toBe(true);
+    expect(detectBlockedContactInfo("My number is 9 8 7 6 5 4 3 2 1 0").blocked).toBe(true);
+    expect(detectBlockedContactInfo("Office 080-23456789").blocked).toBe(true);
+    expect(detectBlockedContactInfo("Ping me at +44 7911 123456").blocked).toBe(true);
+    expect(
+      detectBlockedContactInfo("nine eight seven six five four three two one zero").blocked
+    ).toBe(true);
+    expect(detectBlockedContactInfo("Message me at wa.me/919876543210").blocked).toBe(true);
+
+    // Legitimate property pricing, area, and dates should NOT be blocked
+    expect(
+      detectBlockedContactInfo("Is the 1850 sqft flat available for ₹1,85,00,000?").blocked
+    ).toBe(false);
+    expect(
+      detectBlockedContactInfo("Monthly rent 45,000 and deposit 2,00,000 from Jan 2027.").blocked
+    ).toBe(false);
+
+    const masked = maskPhoneNumbers("Text 98765-43210 or wa.me/919876543210");
+    expect(masked.masked).toBe(true);
+    expect(masked.text).not.toContain("98765");
   });
 });

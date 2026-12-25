@@ -6,10 +6,20 @@ import { AlertCircle, Loader2, Search, X } from "lucide-react";
 import {
   addAdminEnquiryNote,
   fetchAdminEnquiries,
+  updateAdminEnquiryCallback,
   updateAdminEnquiryStatus,
 } from "@/lib/api-client";
-import { formatDateLabel } from "@/lib/formatters";
-import { EnquiryStatus, PaginationMeta } from "@/types/marketplace";
+import {
+  CALLBACK_STATUS_META,
+  CALLBACK_TIME_SLOT_LABELS,
+  formatDateLabel,
+} from "@/lib/formatters";
+import {
+  CallbackStatus,
+  CallbackTimeSlot,
+  EnquiryStatus,
+  PaginationMeta,
+} from "@/types/marketplace";
 
 interface EnquiryRow {
   _id: string;
@@ -20,6 +30,11 @@ interface EnquiryRow {
   mobile: string;
   email?: string;
   message?: string;
+  preferredTimeSlot?: CallbackTimeSlot;
+  preferredDate?: string;
+  callbackStatus?: CallbackStatus;
+  scheduledCallbackAt?: string | null;
+  callbackStatusNote?: string;
   status: EnquiryStatus;
   propertyId?: string;
   propertySnapshot?: {
@@ -52,6 +67,8 @@ function AdminEnquiriesInner() {
   const [enquiryType, setEnquiryType] = useState("all");
   const [purpose, setPurpose] = useState("all");
   const [source, setSource] = useState("all");
+  const [contactIntent, setContactIntent] = useState("all");
+  const [callbackStatusFilter, setCallbackStatusFilter] = useState("all");
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
 
@@ -66,6 +83,9 @@ function AdminEnquiriesInner() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [selected, setSelected] = useState<EnquiryRow | null>(null);
   const [noteText, setNoteText] = useState("");
+  const [cbStatusDraft, setCbStatusDraft] = useState<CallbackStatus>("requested");
+  const [cbScheduleDraft, setCbScheduleDraft] = useState("");
+  const [cbNoteDraft, setCbNoteDraft] = useState("");
   const [saving, setSaving] = useState(false);
 
   const loadEnquiries = useCallback(async () => {
@@ -77,6 +97,9 @@ function AdminEnquiriesInner() {
         enquiryType: enquiryType !== "all" ? enquiryType : undefined,
         purpose: purpose !== "all" ? purpose : undefined,
         source: source !== "all" ? source : undefined,
+        contactIntent: contactIntent !== "all" ? contactIntent : undefined,
+        callbackStatus:
+          callbackStatusFilter !== "all" ? callbackStatusFilter : undefined,
         q: q.trim() || undefined,
         page,
         limit: 20,
@@ -94,12 +117,33 @@ function AdminEnquiriesInner() {
     } finally {
       setLoading(false);
     }
-  }, [status, enquiryType, purpose, source, q, page, selected]);
+  }, [
+    status,
+    enquiryType,
+    purpose,
+    source,
+    contactIntent,
+    callbackStatusFilter,
+    q,
+    page,
+    selected,
+  ]);
 
   useEffect(() => {
     loadEnquiries();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status, enquiryType, purpose, source, q, page]);
+  }, [status, enquiryType, purpose, source, contactIntent, callbackStatusFilter, q, page]);
+
+  useEffect(() => {
+    if (!selected) return;
+    setCbStatusDraft(selected.callbackStatus || "requested");
+    setCbScheduleDraft(
+      selected.scheduledCallbackAt
+        ? new Date(selected.scheduledCallbackAt).toISOString().slice(0, 16)
+        : ""
+    );
+    setCbNoteDraft(selected.callbackStatusNote || "");
+  }, [selected]);
 
   const handleStatusChange = async (id: string, nextStatus: EnquiryStatus) => {
     setSaving(true);
@@ -130,10 +174,33 @@ function AdminEnquiriesInner() {
     }
   };
 
+  const handleUpdateCallback = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selected) return;
+    setSaving(true);
+    setErrorMsg(null);
+    try {
+      await updateAdminEnquiryCallback(selected._id, {
+        callbackStatus: cbStatusDraft,
+        scheduledCallbackAt: cbScheduleDraft
+          ? new Date(cbScheduleDraft).toISOString()
+          : null,
+        callbackStatusNote: cbNoteDraft.trim(),
+      });
+      await loadEnquiries();
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Failed to update callback status."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Filters */}
-      <div className="grid grid-cols-1 gap-3 rounded-md border border-stone-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 rounded-md border border-stone-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-6">
         <div className="relative">
           <Search
             className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-stone-400"
@@ -205,6 +272,34 @@ function AdminEnquiriesInner() {
           <option value="sell">Sell</option>
           <option value="rent">Rent</option>
         </select>
+        <select
+          aria-label="Intent and callback filter"
+          value={
+            callbackStatusFilter !== "all"
+              ? `cb:${callbackStatusFilter}`
+              : contactIntent
+          }
+          onChange={(e) => {
+            const val = e.target.value;
+            if (val.startsWith("cb:")) {
+              setContactIntent("callback");
+              setCallbackStatusFilter(val.slice(3));
+            } else {
+              setContactIntent(val);
+              setCallbackStatusFilter("all");
+            }
+            setPage(1);
+          }}
+          className="rounded border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900"
+        >
+          <option value="all">All Intents / Callbacks</option>
+          <option value="callback">Callbacks Only</option>
+          <option value="cb:requested">Callback: Requested</option>
+          <option value="cb:scheduled">Callback: Scheduled</option>
+          <option value="cb:completed">Callback: Completed</option>
+          <option value="cb:missed">Callback: Missed</option>
+          <option value="cb:cancelled">Callback: Cancelled</option>
+        </select>
       </div>
 
       {errorMsg && (
@@ -275,9 +370,27 @@ function AdminEnquiriesInner() {
                       )}
                     </td>
                     <td className="px-4 py-3 capitalize text-stone-700">
-                      {enq.propertySnapshot?.source
-                        ? `${enq.propertySnapshot.source} / ${enq.propertySnapshot.purpose}`
-                        : "General"}
+                      <p>
+                        {enq.propertySnapshot?.source
+                          ? `${enq.propertySnapshot.source} / ${enq.propertySnapshot.purpose}`
+                          : "General"}
+                      </p>
+                      {enq.contactIntent === "callback" && (
+                        <span
+                          className={`mt-1 inline-block rounded border px-1.5 py-0.5 text-[10px] font-semibold ${
+                            CALLBACK_STATUS_META[
+                              enq.callbackStatus || "requested"
+                            ]?.className
+                          }`}
+                        >
+                          CB:{" "}
+                          {
+                            CALLBACK_STATUS_META[
+                              enq.callbackStatus || "requested"
+                            ]?.label
+                          }
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-3">
                       <select
@@ -390,11 +503,103 @@ function AdminEnquiriesInner() {
                     {selected.propertySnapshot.city})
                   </p>
                 )}
+                {selected.preferredTimeSlot && (
+                  <p>
+                    <strong>Preferred Callback Window:</strong>{" "}
+                    {CALLBACK_TIME_SLOT_LABELS[selected.preferredTimeSlot] ||
+                      selected.preferredTimeSlot}
+                    {selected.preferredDate
+                      ? ` • ${formatDateLabel(selected.preferredDate)}`
+                      : ""}
+                  </p>
+                )}
                 <p className="pt-1 text-stone-700">
                   <strong>Message:</strong>{" "}
                   {selected.message || "No message entered."}
                 </p>
               </div>
+
+              {selected.contactIntent === "callback" && (
+                <form
+                  onSubmit={handleUpdateCallback}
+                  className="rounded border border-stone-200 bg-white p-4 space-y-3"
+                >
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-serif text-lg font-semibold text-stone-900">
+                      Callback Schedule &amp; Status
+                    </h3>
+                    <span
+                      className={`rounded border px-2 py-0.5 text-[10px] font-semibold ${
+                        CALLBACK_STATUS_META[
+                          selected.callbackStatus || "requested"
+                        ]?.className
+                      }`}
+                    >
+                      {
+                        CALLBACK_STATUS_META[
+                          selected.callbackStatus || "requested"
+                        ]?.label
+                      }
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-[11px] font-medium text-stone-700">
+                        Callback Status
+                      </label>
+                      <select
+                        value={cbStatusDraft}
+                        onChange={(e) =>
+                          setCbStatusDraft(e.target.value as CallbackStatus)
+                        }
+                        className="mt-1 w-full rounded border border-stone-300 bg-white px-2.5 py-2 text-xs text-stone-900"
+                      >
+                        <option value="requested">Requested</option>
+                        <option value="scheduled">Scheduled</option>
+                        <option value="completed">Completed</option>
+                        <option value="missed">Missed</option>
+                        <option value="cancelled">Cancelled</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium text-stone-700">
+                        Scheduled Date &amp; Time
+                      </label>
+                      <input
+                        type="datetime-local"
+                        value={cbScheduleDraft}
+                        onChange={(e) => setCbScheduleDraft(e.target.value)}
+                        className="mt-1 w-full rounded border border-stone-300 bg-white px-2.5 py-1.5 text-xs text-stone-900"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-medium text-stone-700">
+                      Customer-Visible Callback Update Note
+                    </label>
+                    <input
+                      type="text"
+                      value={cbNoteDraft}
+                      onChange={(e) => setCbNoteDraft(e.target.value)}
+                      placeholder="e.g. Representative will call at 4:30 PM"
+                      maxLength={500}
+                      className="mt-1 w-full rounded border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900"
+                    />
+                  </div>
+
+                  <div className="flex justify-end">
+                    <button
+                      type="submit"
+                      disabled={saving}
+                      className="rounded bg-stone-900 px-4 py-2 text-xs font-medium text-stone-50 hover:bg-stone-800 disabled:opacity-60"
+                    >
+                      Save Callback Update
+                    </button>
+                  </div>
+                </form>
+              )}
 
               <div>
                 <h3 className="font-serif text-lg font-semibold text-stone-900">

@@ -7,10 +7,16 @@ import {
   Building2,
   Loader2,
   LogOut,
+  MessageCircle,
+  PhoneCall,
   Plus,
   User as UserIcon,
 } from "lucide-react";
-import { fetchCurrentUser, logoutUser } from "@/lib/api-client";
+import {
+  fetchChatUnreadCount,
+  fetchCurrentUser,
+  logoutUser,
+} from "@/lib/api-client";
 import { UserProfile } from "@/types/marketplace";
 
 export default function DashboardLayout({
@@ -22,6 +28,7 @@ export default function DashboardLayout({
   const router = useRouter();
   const [user, setUser] = useState<UserProfile | null>(null);
   const [checking, setChecking] = useState(true);
+  const [unreadChatCount, setUnreadChatCount] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -30,6 +37,11 @@ export default function DashboardLayout({
         if (active) {
           setUser(u);
           setChecking(false);
+          fetchChatUnreadCount()
+            .then((count) => {
+              if (active) setUnreadChatCount(count);
+            })
+            .catch(() => {});
         }
       })
       .catch(() => {
@@ -62,6 +74,13 @@ export default function DashboardLayout({
 
   const navItems = [
     { href: "/dashboard", label: "My Properties", icon: Building2 },
+    {
+      href: "/dashboard/chat",
+      label: "Messages",
+      icon: MessageCircle,
+      badge: unreadChatCount,
+    },
+    { href: "/dashboard/callbacks", label: "Callbacks", icon: PhoneCall },
     { href: "/dashboard/properties/new", label: "Add Property", icon: Plus },
     { href: "/dashboard/profile", label: "Profile", icon: UserIcon },
   ];
@@ -95,6 +114,17 @@ export default function DashboardLayout({
                 >
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{item.label}</span>
+                  {item.badge && item.badge > 0 ? (
+                    <span
+                      className={`inline-flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold tabular-nums ${
+                        active
+                          ? "bg-white text-forest-800"
+                          : "bg-terracotta-600 text-white"
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  ) : null}
                 </Link>
               );
             })}

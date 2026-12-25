@@ -274,6 +274,7 @@ export default async function PropertyDetailsPage({
             <div className="lg:sticky lg:top-24">
               <EnquiryPanel
                 propertyId={property.id}
+                propertySlug={property.slug}
                 sourceLabel={property.sourceLabel}
               />
             </div>

@@ -10,6 +10,14 @@ export type PropertyStatus =
 export type AreaUnit = "sqft" | "sqyd" | "acre";
 export type FurnishingStatus = "furnished" | "semi-furnished" | "unfurnished";
 export type EnquiryStatus = "new" | "contacted" | "follow_up" | "closed" | "spam";
+export type CallbackTimeSlot = "anytime" | "morning" | "afternoon" | "evening";
+export type CallbackStatus =
+  | "requested"
+  | "scheduled"
+  | "completed"
+  | "missed"
+  | "cancelled";
+export type ChatThreadStatus = "active" | "closed";
 
 export interface CategoryItem {
   _id: string;
@@ -423,4 +431,65 @@ export interface PaginationMeta {
   limit: number;
   total: number;
   totalPages: number;
+}
+
+export interface CallbackEnquiryItem {
+  _id?: string;
+  enquiryCode: string;
+  enquiryType: "property" | "contact";
+  contactIntent: string;
+  status: EnquiryStatus;
+  callbackStatus: CallbackStatus;
+  preferredTimeSlot: CallbackTimeSlot;
+  preferredDate?: string | null;
+  scheduledCallbackAt?: string | null;
+  callbackStatusNote?: string;
+  message?: string;
+  propertyId?: string | null;
+  propertySnapshot?: {
+    title?: string;
+    slug?: string;
+    purpose?: string;
+    source?: string;
+    city?: string;
+    locality?: string;
+  } | null;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface ChatThreadItem {
+  id: string;
+  propertyId: string;
+  propertySnapshot: {
+    title: string;
+    slug: string;
+    purpose: PropertyPurpose;
+    source: PropertySource;
+    city: string;
+    locality: string;
+  };
+  ownerType: "user" | "kulmitr";
+  status: ChatThreadStatus;
+  viewerRole: "initiator" | "owner" | "admin";
+  counterpartLabel: string;
+  initiatorLabel: string;
+  ownerLabel: string;
+  lastMessageText: string;
+  lastMessageAt: string;
+  lastMessageBy: "initiator" | "owner" | "admin" | null;
+  unreadCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ChatMessageItem {
+  id: string;
+  threadId: string;
+  senderRole: "initiator" | "owner" | "admin";
+  senderName: string;
+  isMine: boolean;
+  body: string;
+  isMasked: boolean;
+  createdAt: string;
 }

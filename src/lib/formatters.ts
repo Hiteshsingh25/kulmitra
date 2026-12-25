@@ -1,5 +1,7 @@
 import {
   AreaUnit,
+  CallbackStatus,
+  CallbackTimeSlot,
   FurnishingStatus,
   OwnedProperty,
   PropertyPurpose,
@@ -98,6 +100,39 @@ export const PROPERTY_STATUS_META: Record<
   rented: {
     label: "Rented",
     className: "border-stone-300 bg-stone-800 text-stone-50",
+  },
+};
+
+export const CALLBACK_TIME_SLOT_LABELS: Record<CallbackTimeSlot, string> = {
+  anytime: "Anytime (9 AM – 8 PM)",
+  morning: "Morning (9 AM – 12 PM)",
+  afternoon: "Afternoon (12 PM – 4 PM)",
+  evening: "Evening (4 PM – 8 PM)",
+};
+
+export const CALLBACK_STATUS_META: Record<
+  CallbackStatus,
+  { label: string; className: string }
+> = {
+  requested: {
+    label: "Requested",
+    className: "border-terracotta-500/40 bg-terracotta-50 text-terracotta-700",
+  },
+  scheduled: {
+    label: "Scheduled",
+    className: "border-amber-200 bg-amber-50 text-amber-900",
+  },
+  completed: {
+    label: "Completed",
+    className: "border-forest-200 bg-forest-50 text-forest-800",
+  },
+  missed: {
+    label: "Missed",
+    className: "border-red-200 bg-red-50 text-red-800",
+  },
+  cancelled: {
+    label: "Cancelled",
+    className: "border-stone-300 bg-stone-100 text-stone-700",
   },
 };
 
