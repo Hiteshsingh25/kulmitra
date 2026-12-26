@@ -21,6 +21,11 @@ const userSchema = new mongoose.Schema(
       maxlength: 180,
       default: undefined,
     },
+    passwordHash: {
+      type: String,
+      default: undefined,
+      select: false,
+    },
     cityId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "City",

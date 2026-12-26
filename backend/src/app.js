@@ -67,15 +67,32 @@ export function createApp() {
 
   const allowedOrigins = new Set([...env.clientUrls, ...env.adminUrls]);
   app.use(
-    cors({
-      origin(origin, callback) {
-        // Allow server-to-server, curl, and same-origin requests with no Origin header
-        if (!origin || allowedOrigins.has(origin)) {
-          return callback(null, true);
+    cors((req, callback) => {
+      const origin = req.headers.origin;
+      if (!origin || allowedOrigins.has(origin)) {
+        return callback(null, { origin: true, credentials: true });
+      }
+      // Allow same-origin requests on custom domains or Vercel preview/production URLs
+      const forwardedHost = req.headers["x-forwarded-host"];
+      const host =
+        (typeof forwardedHost === "string"
+          ? forwardedHost.split(",")[0].trim()
+          : "") || req.headers.host;
+      if (host) {
+        const forwardedProto = req.headers["x-forwarded-proto"];
+        const proto =
+          typeof forwardedProto === "string"
+            ? forwardedProto.split(",")[0].trim()
+            : req.protocol || "https";
+        if (
+          origin === `${proto}://${host}` ||
+          origin === `https://${host}` ||
+          origin === `http://${host}`
+        ) {
+          return callback(null, { origin: true, credentials: true });
         }
-        return callback(new Error("Origin not allowed by CORS policy."));
-      },
-      credentials: true,
+      }
+      return callback(new Error("Origin not allowed by CORS policy."));
     })
   );
 

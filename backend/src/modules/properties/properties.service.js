@@ -25,6 +25,16 @@ function toPublicProperty(doc, { includeGallery = true } = {}) {
       sortOrder: img.sortOrder || 0,
     }));
 
+  const videos = (doc.videos || [])
+    .slice()
+    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
+    .map((vid) => ({
+      kind: vid.kind,
+      url: vid.url,
+      title: vid.title || "",
+      sortOrder: vid.sortOrder || 0,
+    }));
+
   return {
     id: String(doc._id),
     title: doc.title,
@@ -33,10 +43,28 @@ function toPublicProperty(doc, { includeGallery = true } = {}) {
     purpose: doc.purpose,
     source: doc.source,
     sourceLabel: doc.source === "kulmitr" ? "KulMitra" : "User Listing",
+    listerRole: doc.listerRole || "owner",
     categoryId: doc.categoryId ? String(doc.categoryId) : null,
     propertyTypeLabel: doc.propertyTypeLabel,
+    priceMode: doc.priceMode || "fixed",
     salePrice: doc.purpose === "sell" ? doc.salePrice : null,
+    salePriceMin:
+      doc.purpose === "sell" && doc.priceMode === "range"
+        ? doc.salePriceMin ?? doc.salePrice
+        : null,
+    salePriceMax:
+      doc.purpose === "sell" && doc.priceMode === "range"
+        ? doc.salePriceMax ?? doc.salePrice
+        : null,
     monthlyRent: doc.purpose === "rent" ? doc.monthlyRent : null,
+    monthlyRentMin:
+      doc.purpose === "rent" && doc.priceMode === "range"
+        ? doc.monthlyRentMin ?? doc.monthlyRent
+        : null,
+    monthlyRentMax:
+      doc.purpose === "rent" && doc.priceMode === "range"
+        ? doc.monthlyRentMax ?? doc.monthlyRent
+        : null,
     securityDeposit:
       doc.purpose === "rent" && typeof doc.securityDeposit === "number"
         ? doc.securityDeposit
@@ -51,18 +79,131 @@ function toPublicProperty(doc, { includeGallery = true } = {}) {
       state: doc.locationSnapshot?.state || "",
       addressLine: doc.showAddressPublicly ? doc.addressLine || null : null,
     },
+    areaMode: doc.areaMode || "fixed",
     areaValue: doc.areaValue,
+    areaValueMin:
+      doc.areaMode === "range" ? doc.areaValueMin ?? doc.areaValue : null,
+    areaValueMax:
+      doc.areaMode === "range" ? doc.areaValueMax ?? doc.areaValue : null,
     areaUnit: doc.areaUnit,
     bedrooms: typeof doc.bedrooms === "number" ? doc.bedrooms : null,
     bathrooms: typeof doc.bathrooms === "number" ? doc.bathrooms : null,
     furnishing: doc.furnishing || null,
+    projectName: doc.projectName || null,
+    configuration: doc.configuration || null,
+    facing: doc.facing || null,
+    floorNumber: doc.floorNumber || null,
+    totalFloors: typeof doc.totalFloors === "number" ? doc.totalFloors : null,
+    parkingSpaces: doc.parkingSpaces || null,
+    possessionStatus: doc.possessionStatus || null,
+    propertyAge: doc.propertyAge || null,
+    reraId: doc.reraId || null,
+    brochureUrl: doc.brochureUrl || null,
+    highlights: doc.highlights || [],
     amenities: doc.amenities || [],
     primaryImage: images[0] || null,
     images: includeGallery ? images : images.slice(0, 1),
+    videos: includeGallery ? videos : [],
     featured: Boolean(doc.featured),
     publishedAt: doc.publishedAt || doc.createdAt,
     createdAt: doc.createdAt,
   };
+}
+
+function generateShareToken() {
+  return `km-${crypto.randomBytes(6).toString("hex")}`;
+}
+
+function normalizePriceAndArea(purpose, payload, existing = null) {
+  const priceMode = payload.priceMode || existing?.priceMode || "fixed";
+  const areaMode = payload.areaMode || existing?.areaMode || "fixed";
+
+  let salePrice;
+  let salePriceMin;
+  let salePriceMax;
+  let monthlyRent;
+  let monthlyRentMin;
+  let monthlyRentMax;
+
+  if (purpose === "sell") {
+    if (priceMode === "range") {
+      salePriceMin = payload.salePriceMin ?? existing?.salePriceMin ?? existing?.salePrice;
+      salePriceMax = payload.salePriceMax ?? existing?.salePriceMax ?? salePriceMin;
+      salePrice = salePriceMin;
+    } else {
+      salePrice = payload.salePrice ?? existing?.salePrice ?? existing?.salePriceMin;
+      salePriceMin = undefined;
+      salePriceMax = undefined;
+    }
+  } else {
+    if (priceMode === "range") {
+      monthlyRentMin =
+        payload.monthlyRentMin ?? existing?.monthlyRentMin ?? existing?.monthlyRent;
+      monthlyRentMax =
+        payload.monthlyRentMax ?? existing?.monthlyRentMax ?? monthlyRentMin;
+      monthlyRent = monthlyRentMin;
+    } else {
+      monthlyRent =
+        payload.monthlyRent ?? existing?.monthlyRent ?? existing?.monthlyRentMin;
+      monthlyRentMin = undefined;
+      monthlyRentMax = undefined;
+    }
+  }
+
+  let areaValue;
+  let areaValueMin;
+  let areaValueMax;
+  if (areaMode === "range") {
+    areaValueMin = payload.areaValueMin ?? existing?.areaValueMin ?? existing?.areaValue;
+    areaValueMax = payload.areaValueMax ?? existing?.areaValueMax ?? areaValueMin;
+    areaValue = areaValueMin;
+  } else {
+    areaValue = payload.areaValue ?? existing?.areaValue ?? existing?.areaValueMin;
+    areaValueMin = undefined;
+    areaValueMax = undefined;
+  }
+
+  return {
+    priceMode,
+    salePrice,
+    salePriceMin,
+    salePriceMax,
+    monthlyRent,
+    monthlyRentMin,
+    monthlyRentMax,
+    areaMode,
+    areaValue,
+    areaValueMin,
+    areaValueMax,
+  };
+}
+
+const EXTENDED_STRING_FIELDS = [
+  "projectName",
+  "configuration",
+  "facing",
+  "floorNumber",
+  "parkingSpaces",
+  "possessionStatus",
+  "propertyAge",
+  "reraId",
+];
+
+function applyExtendedSpecs(target, payload) {
+  for (const key of EXTENDED_STRING_FIELDS) {
+    if (payload[key] !== undefined) {
+      target[key] = payload[key] ? sanitizeText(payload[key]) : undefined;
+    }
+  }
+  if (payload.totalFloors !== undefined) {
+    target.totalFloors = payload.totalFloors;
+  }
+  if (payload.brochureUrl !== undefined) {
+    target.brochureUrl = payload.brochureUrl ? payload.brochureUrl.trim() : undefined;
+  }
+  if (payload.highlights !== undefined) {
+    target.highlights = (payload.highlights || []).map(sanitizeText).filter(Boolean);
+  }
 }
 
 async function generateUniqueSlug(title) {
@@ -186,6 +327,94 @@ async function resolvePropertyUploads({
       storageKey: doc.storageKey,
       alt: item.alt || "",
       sortOrder: item.sortOrder,
+    });
+  }
+
+  return resolved;
+}
+
+async function resolvePropertyVideos({
+  videosInput,
+  actorType,
+  actorId,
+  existingVideos = [],
+}) {
+  if (!videosInput) return null;
+  if (videosInput.length === 0) return [];
+
+  const existingByUploadId = new Map(
+    (existingVideos || [])
+      .filter((v) => v.uploadId)
+      .map((v) => [String(v.uploadId), v])
+  );
+
+  const uploadIds = videosInput
+    .filter((v) => v.kind === "upload" && v.uploadId)
+    .map((v) => v.uploadId);
+
+  for (const id of uploadIds) {
+    if (!isValidObjectId(id)) {
+      throw new AppError(400, "INVALID_UPLOAD_ID", "Invalid video upload reference.");
+    }
+  }
+
+  const uploadDocs = uploadIds.length
+    ? await Upload.find({ _id: { $in: uploadIds } }).lean()
+    : [];
+  const uploadMap = new Map(uploadDocs.map((d) => [String(d._id), d]));
+
+  const resolved = [];
+  for (let idx = 0; idx < videosInput.length; idx += 1) {
+    const item = videosInput[idx];
+    const title = sanitizeText(item.title || "");
+    const sortOrder = item.sortOrder ?? idx;
+
+    if (item.kind === "link") {
+      resolved.push({
+        kind: "link",
+        url: item.url.trim(),
+        title,
+        sortOrder,
+      });
+      continue;
+    }
+
+    const doc = uploadMap.get(item.uploadId);
+    if (!doc) {
+      const existing = existingByUploadId.get(item.uploadId);
+      if (existing) {
+        resolved.push({
+          kind: "upload",
+          uploadId: existing.uploadId,
+          url: existing.url,
+          storageKey: existing.storageKey,
+          title: title || existing.title || "",
+          sortOrder,
+        });
+        continue;
+      }
+      throw new AppError(400, "UPLOAD_NOT_FOUND", "Referenced video upload does not exist.");
+    }
+
+    if (actorType === "user") {
+      const ownsUpload =
+        doc.uploadedByType === "user" && String(doc.uploadedById) === String(actorId);
+      if (!ownsUpload) {
+        throw new AppError(
+          403,
+          "UPLOAD_FORBIDDEN",
+          "You cannot attach another user's video upload."
+        );
+      }
+    }
+
+    resolved.push({
+      kind: "upload",
+      uploadId: doc._id,
+      url: doc.url,
+      storageKey: doc.storageKey,
+      title,
+      sortOrder,
     });
   }
 
@@ -325,6 +554,134 @@ export async function getPublicPropertyByIdOrSlug({ id, slug }) {
   };
 }
 
+export async function getSharedPropertyByToken(token) {
+  if (typeof token !== "string" || !token.trim()) {
+    throw new AppError(400, "INVALID_SHARE_TOKEN", "Invalid share link.");
+  }
+
+  const doc = await Property.findOne({
+    shareToken: token.trim(),
+    shareEnabled: true,
+    deletedAt: null,
+    status: { $nin: ["rejected", "inactive"] },
+  }).lean();
+
+  if (!doc) {
+    throw new AppError(
+      404,
+      "SHARED_PROPERTY_NOT_FOUND",
+      "This shared property link is inactive or unavailable."
+    );
+  }
+
+  let owner = null;
+  if (doc.source === "user" && doc.ownerUserId) {
+    owner = await User.findById(doc.ownerUserId)
+      .select("name mobile accountStatus")
+      .lean();
+    if (owner && owner.accountStatus === "suspended") {
+      throw new AppError(
+        404,
+        "SHARED_PROPERTY_NOT_FOUND",
+        "This shared property link is currently unavailable."
+      );
+    }
+  }
+
+  const base = toPublicProperty(doc, { includeGallery: true });
+  let listerContact = null;
+  if (doc.showListerContactOnShare) {
+    listerContact = {
+      displayName:
+        doc.listerContact?.displayName ||
+        owner?.name ||
+        (doc.source === "kulmitr" ? "KulMitra Team" : "Property Lister"),
+      companyOrProject: doc.listerContact?.companyOrProject || "",
+      phone: doc.listerContact?.phone || owner?.mobile || "",
+      listerRole: doc.listerRole || "owner",
+    };
+  }
+
+  return {
+    property: {
+      ...base,
+      status: doc.status,
+      listOnMarketplace: doc.listOnMarketplace !== false,
+      shareToken: doc.shareToken,
+      listerContact,
+    },
+  };
+}
+
+export async function generateOrRegenerateUserShareLink(
+  userId,
+  propertyId,
+  { regenerate = false } = {}
+) {
+  if (!isValidObjectId(propertyId)) {
+    throw new AppError(400, "INVALID_ID", "Invalid property ID.");
+  }
+
+  const prop = await Property.findOne({
+    _id: propertyId,
+    ownerUserId: userId,
+    deletedAt: null,
+  });
+
+  if (!prop) {
+    throw new AppError(404, "PROPERTY_NOT_FOUND", "Property not found.");
+  }
+
+  if (!prop.shareToken || regenerate) {
+    prop.shareToken = generateShareToken();
+  }
+  prop.shareEnabled = true;
+  await prop.save();
+
+  return {
+    shareToken: prop.shareToken,
+    shareEnabled: prop.shareEnabled,
+    showListerContactOnShare: Boolean(prop.showListerContactOnShare),
+    sharePath: `/share/${prop.shareToken}`,
+  };
+}
+
+export async function updateUserShareSettings(userId, propertyId, payload) {
+  if (!isValidObjectId(propertyId)) {
+    throw new AppError(400, "INVALID_ID", "Invalid property ID.");
+  }
+
+  const prop = await Property.findOne({
+    _id: propertyId,
+    ownerUserId: userId,
+    deletedAt: null,
+  });
+
+  if (!prop) {
+    throw new AppError(404, "PROPERTY_NOT_FOUND", "Property not found.");
+  }
+
+  if (payload.regenerateToken || !prop.shareToken) {
+    prop.shareToken = generateShareToken();
+  }
+  if (payload.shareEnabled !== undefined) {
+    prop.shareEnabled = payload.shareEnabled;
+  }
+  if (payload.showListerContactOnShare !== undefined) {
+    prop.showListerContactOnShare = payload.showListerContactOnShare;
+  }
+
+  await prop.save();
+
+  return {
+    property: prop.toObject(),
+    shareToken: prop.shareToken,
+    shareEnabled: prop.shareEnabled,
+    showListerContactOnShare: Boolean(prop.showListerContactOnShare),
+    sharePath: `/share/${prop.shareToken}`,
+  };
+}
+
 export async function getUserPropertyDashboard(userId) {
   const rows = await Property.aggregate([
     { $match: { ownerUserId: userId, deletedAt: null } },
@@ -335,6 +692,7 @@ export async function getUserPropertyDashboard(userId) {
     total: 0,
     pending: 0,
     published: 0,
+    unlisted: 0,
     rejected: 0,
     inactive: 0,
     sold: 0,
@@ -353,7 +711,12 @@ export async function getUserPropertyDashboard(userId) {
 export async function listUserProperties(userId, query) {
   const { page, limit, skip } = parsePagination(query, 20, 100);
   const filter = { ownerUserId: userId, deletedAt: null };
-  if (query.status && ["pending", "published", "rejected", "inactive", "sold", "rented"].includes(query.status)) {
+  if (
+    query.status &&
+    ["pending", "published", "unlisted", "rejected", "inactive", "sold", "rented"].includes(
+      query.status
+    )
+  ) {
     filter.status = query.status;
   }
 
@@ -511,27 +874,47 @@ export async function createUserProperty(userId, payload, requestId) {
       actorId: userId,
     })) || [];
 
+  const resolvedVideos =
+    (await resolvePropertyVideos({
+      videosInput: payload.videos || [],
+      actorType: "user",
+      actorId: userId,
+    })) || [];
+
+  const normalizedNums = normalizePriceAndArea(payload.purpose, payload);
+  const listOnMarketplace = payload.listOnMarketplace !== false;
+
   await enforcePropertyFormConfig({
     purpose: payload.purpose,
     categoryId: category._id,
-    data: payload,
+    data: { ...payload, ...normalizedNums },
     imageCount: resolvedImages.length,
   });
 
   const title = sanitizeText(payload.title);
   const slug = await generateUniqueSlug(title);
+  const shareToken = generateShareToken();
 
-  const created = await Property.create({
+  const propertyDocData = {
     title,
     slug,
     description: sanitizeText(payload.description),
     purpose: payload.purpose,
     source: "user",
     ownerUserId: userId,
+    listerRole: payload.listerRole || "owner",
+    listOnMarketplace,
+    shareToken,
+    shareEnabled: payload.shareEnabled !== false,
+    showListerContactOnShare: Boolean(payload.showListerContactOnShare),
+    listerContact: {
+      displayName: sanitizeText(payload.listerContact?.displayName || ""),
+      companyOrProject: sanitizeText(payload.listerContact?.companyOrProject || ""),
+      phone: sanitizeText(payload.listerContact?.phone || ""),
+    },
     categoryId: category._id,
     propertyTypeLabel: category.name,
-    salePrice: payload.purpose === "sell" ? payload.salePrice : undefined,
-    monthlyRent: payload.purpose === "rent" ? payload.monthlyRent : undefined,
+    ...normalizedNums,
     securityDeposit: payload.purpose === "rent" ? payload.securityDeposit : undefined,
     availableFrom: payload.availableFrom ? sanitizeText(payload.availableFrom) : undefined,
     country: state.country || "India",
@@ -545,19 +928,24 @@ export async function createUserProperty(userId, payload, requestId) {
       locality: locality.name,
       state: state.name,
     },
-    areaValue: payload.areaValue,
-    areaUnit: payload.areaUnit,
     bedrooms: category.supportsBedrooms ? payload.bedrooms : undefined,
     bathrooms: category.supportsBathrooms ? payload.bathrooms : undefined,
     furnishing: category.supportsFurnishing ? payload.furnishing : undefined,
     amenities: (payload.amenities || []).map(sanitizeText).filter(Boolean),
     images: resolvedImages,
-    status: "pending",
+    videos: resolvedVideos,
+    status: listOnMarketplace ? "pending" : "unlisted",
     featured: false,
-  });
+  };
+  applyExtendedSpecs(propertyDocData, payload);
 
-  if (resolvedImages.length > 0) {
-    const uploadIds = resolvedImages.map((i) => i.uploadId).filter(Boolean);
+  const created = await Property.create(propertyDocData);
+
+  const uploadIds = [
+    ...resolvedImages.map((i) => i.uploadId),
+    ...resolvedVideos.map((v) => v.uploadId),
+  ].filter(Boolean);
+  if (uploadIds.length > 0) {
     await Upload.updateMany(
       { _id: { $in: uploadIds } },
       { $set: { attachedToPropertyId: created._id } }
@@ -567,7 +955,7 @@ export async function createUserProperty(userId, payload, requestId) {
   await recordAuditEvent({
     actorType: "user",
     actorId: userId,
-    action: "PROPERTY_SUBMITTED",
+    action: listOnMarketplace ? "PROPERTY_SUBMITTED" : "PROPERTY_SAVED_FOR_SHARE",
     entityType: "property",
     entityId: created._id,
     requestId,
@@ -576,6 +964,7 @@ export async function createUserProperty(userId, payload, requestId) {
       purpose: created.purpose,
       source: "user",
       status: created.status,
+      listOnMarketplace,
     },
   });
 
@@ -587,13 +976,22 @@ const MATERIAL_FIELDS = [
   "description",
   "purpose",
   "categoryId",
+  "priceMode",
   "salePrice",
+  "salePriceMin",
+  "salePriceMax",
   "monthlyRent",
+  "monthlyRentMin",
+  "monthlyRentMax",
   "cityId",
   "localityId",
+  "areaMode",
   "areaValue",
+  "areaValueMin",
+  "areaValueMax",
   "areaUnit",
   "images",
+  "videos",
 ];
 
 export async function updateUserProperty(userId, propertyId, payload, requestId) {
@@ -623,6 +1021,7 @@ export async function updateUserProperty(userId, propertyId, payload, requestId)
     title: existing.title,
     status: existing.status,
     purpose: existing.purpose,
+    listOnMarketplace: existing.listOnMarketplace,
   };
 
   let materialChanged = false;
@@ -656,20 +1055,45 @@ export async function updateUserProperty(userId, propertyId, payload, requestId)
   }
 
   if (payload.purpose !== undefined) existing.purpose = payload.purpose;
+  if (payload.listerRole !== undefined) existing.listerRole = payload.listerRole;
+  if (payload.shareEnabled !== undefined) existing.shareEnabled = payload.shareEnabled;
+  if (payload.showListerContactOnShare !== undefined) {
+    existing.showListerContactOnShare = payload.showListerContactOnShare;
+  }
+  if (payload.listerContact !== undefined) {
+    existing.listerContact = {
+      displayName: sanitizeText(payload.listerContact?.displayName || ""),
+      companyOrProject: sanitizeText(payload.listerContact?.companyOrProject || ""),
+      phone: sanitizeText(payload.listerContact?.phone || ""),
+    };
+  }
+  if (!existing.shareToken) {
+    existing.shareToken = generateShareToken();
+  }
+
   if (payload.title !== undefined) existing.title = sanitizeText(payload.title);
   if (payload.description !== undefined) existing.description = sanitizeText(payload.description);
 
+  const normalizedNums = normalizePriceAndArea(existing.purpose, payload, existing);
+  existing.priceMode = normalizedNums.priceMode;
+  existing.salePrice = normalizedNums.salePrice;
+  existing.salePriceMin = normalizedNums.salePriceMin;
+  existing.salePriceMax = normalizedNums.salePriceMax;
+  existing.monthlyRent = normalizedNums.monthlyRent;
+  existing.monthlyRentMin = normalizedNums.monthlyRentMin;
+  existing.monthlyRentMax = normalizedNums.monthlyRentMax;
+  existing.areaMode = normalizedNums.areaMode;
+  existing.areaValue = normalizedNums.areaValue;
+  existing.areaValueMin = normalizedNums.areaValueMin;
+  existing.areaValueMax = normalizedNums.areaValueMax;
+
   if (existing.purpose === "sell") {
-    if (payload.salePrice !== undefined) existing.salePrice = payload.salePrice;
-    existing.monthlyRent = undefined;
     existing.securityDeposit = undefined;
     if (!existing.salePrice) {
       throw new AppError(400, "VALIDATION_ERROR", "salePrice is required for sell listings.");
     }
   } else {
-    if (payload.monthlyRent !== undefined) existing.monthlyRent = payload.monthlyRent;
     if (payload.securityDeposit !== undefined) existing.securityDeposit = payload.securityDeposit;
-    existing.salePrice = undefined;
     if (!existing.monthlyRent) {
       throw new AppError(400, "VALIDATION_ERROR", "monthlyRent is required for rent listings.");
     }
@@ -684,7 +1108,6 @@ export async function updateUserProperty(userId, propertyId, payload, requestId)
   if (payload.showAddressPublicly !== undefined) {
     existing.showAddressPublicly = payload.showAddressPublicly;
   }
-  if (payload.areaValue !== undefined) existing.areaValue = payload.areaValue;
   if (payload.areaUnit !== undefined) existing.areaUnit = payload.areaUnit;
   if (payload.bedrooms !== undefined) existing.bedrooms = payload.bedrooms;
   if (payload.bathrooms !== undefined) existing.bathrooms = payload.bathrooms;
@@ -692,7 +1115,9 @@ export async function updateUserProperty(userId, propertyId, payload, requestId)
   if (payload.amenities !== undefined) {
     existing.amenities = payload.amenities.map(sanitizeText).filter(Boolean);
   }
+  applyExtendedSpecs(existing, payload);
 
+  const attachedUploadIds = [];
   if (payload.images !== undefined) {
     const resolvedImages = await resolvePropertyUploads({
       imagesInput: payload.images,
@@ -701,13 +1126,25 @@ export async function updateUserProperty(userId, propertyId, payload, requestId)
       existingImages: existing.images,
     });
     existing.images = resolvedImages;
-    const uploadIds = resolvedImages.map((i) => i.uploadId).filter(Boolean);
-    if (uploadIds.length > 0) {
-      await Upload.updateMany(
-        { _id: { $in: uploadIds } },
-        { $set: { attachedToPropertyId: existing._id } }
-      );
-    }
+    attachedUploadIds.push(...resolvedImages.map((i) => i.uploadId).filter(Boolean));
+  }
+
+  if (payload.videos !== undefined) {
+    const resolvedVideos = await resolvePropertyVideos({
+      videosInput: payload.videos,
+      actorType: "user",
+      actorId: userId,
+      existingVideos: existing.videos,
+    });
+    existing.videos = resolvedVideos;
+    attachedUploadIds.push(...resolvedVideos.map((v) => v.uploadId).filter(Boolean));
+  }
+
+  if (attachedUploadIds.length > 0) {
+    await Upload.updateMany(
+      { _id: { $in: attachedUploadIds } },
+      { $set: { attachedToPropertyId: existing._id } }
+    );
   }
 
   await enforcePropertyFormConfig({
@@ -731,10 +1168,23 @@ export async function updateUserProperty(userId, propertyId, payload, requestId)
     imageCount: existing.images?.length ?? 0,
   });
 
+  if (payload.listOnMarketplace !== undefined) {
+    existing.listOnMarketplace = payload.listOnMarketplace;
+    if (!payload.listOnMarketplace) {
+      existing.status = "unlisted";
+      existing.publishedAt = null;
+      existing.featured = false;
+      existing.rejectionReason = undefined;
+    } else if (existing.status === "unlisted") {
+      existing.status = "pending";
+    }
+  }
+
   // Configurable moderation rule: material edits to a published or rejected user listing send it back to pending review.
   if (
-    (existing.status === "published" && materialChanged) ||
-    existing.status === "rejected"
+    existing.listOnMarketplace !== false &&
+    ((existing.status === "published" && materialChanged) ||
+      existing.status === "rejected")
   ) {
     existing.status = "pending";
     existing.publishedAt = null;
@@ -883,10 +1333,19 @@ export async function createAdminKulmitrProperty(adminId, payload, requestId) {
       actorId: adminId,
     })) || [];
 
+  const resolvedVideos =
+    (await resolvePropertyVideos({
+      videosInput: payload.videos || [],
+      actorType: "admin",
+      actorId: adminId,
+    })) || [];
+
+  const normalizedNums = normalizePriceAndArea(payload.purpose, payload);
+
   await enforcePropertyFormConfig({
     purpose: payload.purpose,
     categoryId: category._id,
-    data: payload,
+    data: { ...payload, ...normalizedNums },
     imageCount: resolvedImages.length,
   });
 
@@ -894,16 +1353,19 @@ export async function createAdminKulmitrProperty(adminId, payload, requestId) {
   const slug = await generateUniqueSlug(title);
   const initialStatus = payload.status || "published";
 
-  const created = await Property.create({
+  const adminPropData = {
     title,
     slug,
     description: sanitizeText(payload.description),
     purpose: payload.purpose,
     source: "kulmitr",
+    listerRole: payload.listerRole || "broker",
+    listOnMarketplace: true,
+    shareToken: generateShareToken(),
+    shareEnabled: payload.shareEnabled !== false,
     categoryId: category._id,
     propertyTypeLabel: category.name,
-    salePrice: payload.purpose === "sell" ? payload.salePrice : undefined,
-    monthlyRent: payload.purpose === "rent" ? payload.monthlyRent : undefined,
+    ...normalizedNums,
     securityDeposit: payload.purpose === "rent" ? payload.securityDeposit : undefined,
     availableFrom: payload.availableFrom ? sanitizeText(payload.availableFrom) : undefined,
     country: state.country || "India",
@@ -917,23 +1379,28 @@ export async function createAdminKulmitrProperty(adminId, payload, requestId) {
       locality: locality.name,
       state: state.name,
     },
-    areaValue: payload.areaValue,
-    areaUnit: payload.areaUnit,
     bedrooms: category.supportsBedrooms ? payload.bedrooms : undefined,
     bathrooms: category.supportsBathrooms ? payload.bathrooms : undefined,
     furnishing: category.supportsFurnishing ? payload.furnishing : undefined,
     amenities: (payload.amenities || []).map(sanitizeText).filter(Boolean),
     images: resolvedImages,
+    videos: resolvedVideos,
     status: initialStatus,
     publishedAt: initialStatus === "published" ? new Date() : null,
     featured: initialStatus === "published" ? Boolean(payload.featured) : false,
     featuredOrder: payload.featuredOrder ?? 0,
-  });
+  };
+  applyExtendedSpecs(adminPropData, payload);
 
-  if (resolvedImages.length > 0) {
-    const uploadIds = resolvedImages.map((i) => i.uploadId).filter(Boolean);
+  const created = await Property.create(adminPropData);
+
+  const adminUploadIds = [
+    ...resolvedImages.map((i) => i.uploadId),
+    ...resolvedVideos.map((v) => v.uploadId),
+  ].filter(Boolean);
+  if (adminUploadIds.length > 0) {
     await Upload.updateMany(
-      { _id: { $in: uploadIds } },
+      { _id: { $in: adminUploadIds } },
       { $set: { attachedToPropertyId: created._id } }
     );
   }
@@ -992,22 +1459,30 @@ export async function updateAdminProperty(adminId, propertyId, payload, requestI
   }
 
   if (payload.purpose !== undefined) existing.purpose = payload.purpose;
+  if (payload.listerRole !== undefined) existing.listerRole = payload.listerRole;
   if (payload.title !== undefined) existing.title = sanitizeText(payload.title);
   if (payload.description !== undefined) existing.description = sanitizeText(payload.description);
 
-  if (existing.purpose === "sell") {
-    if (payload.salePrice !== undefined) existing.salePrice = payload.salePrice;
-    existing.monthlyRent = undefined;
-  } else {
-    if (payload.monthlyRent !== undefined) existing.monthlyRent = payload.monthlyRent;
-    if (payload.securityDeposit !== undefined) existing.securityDeposit = payload.securityDeposit;
-    existing.salePrice = undefined;
+  const normalizedNums = normalizePriceAndArea(existing.purpose, payload, existing);
+  existing.priceMode = normalizedNums.priceMode;
+  existing.salePrice = normalizedNums.salePrice;
+  existing.salePriceMin = normalizedNums.salePriceMin;
+  existing.salePriceMax = normalizedNums.salePriceMax;
+  existing.monthlyRent = normalizedNums.monthlyRent;
+  existing.monthlyRentMin = normalizedNums.monthlyRentMin;
+  existing.monthlyRentMax = normalizedNums.monthlyRentMax;
+  existing.areaMode = normalizedNums.areaMode;
+  existing.areaValue = normalizedNums.areaValue;
+  existing.areaValueMin = normalizedNums.areaValueMin;
+  existing.areaValueMax = normalizedNums.areaValueMax;
+
+  if (existing.purpose === "rent" && payload.securityDeposit !== undefined) {
+    existing.securityDeposit = payload.securityDeposit;
   }
 
   if (payload.availableFrom !== undefined) existing.availableFrom = sanitizeText(payload.availableFrom);
   if (payload.addressLine !== undefined) existing.addressLine = sanitizeText(payload.addressLine);
   if (payload.showAddressPublicly !== undefined) existing.showAddressPublicly = payload.showAddressPublicly;
-  if (payload.areaValue !== undefined) existing.areaValue = payload.areaValue;
   if (payload.areaUnit !== undefined) existing.areaUnit = payload.areaUnit;
   if (payload.bedrooms !== undefined) existing.bedrooms = payload.bedrooms;
   if (payload.bathrooms !== undefined) existing.bathrooms = payload.bathrooms;
@@ -1015,6 +1490,7 @@ export async function updateAdminProperty(adminId, propertyId, payload, requestI
   if (payload.amenities !== undefined) {
     existing.amenities = payload.amenities.map(sanitizeText).filter(Boolean);
   }
+  applyExtendedSpecs(existing, payload);
   if (payload.featured !== undefined) {
     existing.featured = existing.status === "published" ? payload.featured : false;
   }
@@ -1028,6 +1504,16 @@ export async function updateAdminProperty(adminId, propertyId, payload, requestI
       existingImages: existing.images,
     });
     existing.images = resolvedImages;
+  }
+
+  if (payload.videos !== undefined) {
+    const resolvedVideos = await resolvePropertyVideos({
+      videosInput: payload.videos,
+      actorType: "admin",
+      actorId: adminId,
+      existingVideos: existing.videos,
+    });
+    existing.videos = resolvedVideos;
   }
 
   await existing.save();

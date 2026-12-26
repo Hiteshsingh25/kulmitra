@@ -126,6 +126,46 @@ describe("KulMitra Phase 2 API Integration Tests", () => {
     expect(replayRes.status).toBe(400);
     expect(replayRes.body.code).toBe("OTP_ALREADY_USED");
 
+    // 5b. Mobile + password registration, duplicate check, login, and wrong-password rejection
+    const userCAgent = request.agent(app);
+    const pwRegisterRes = await userCAgent
+      .post("/api/v1/auth/register")
+      .send({
+        mobile: "+919876511111",
+        password: "Password#2026",
+        name: "Kiran Broker",
+      });
+    expect(pwRegisterRes.status).toBe(201);
+    expect(pwRegisterRes.body.data.user.mobile).toBe("+919876511111");
+
+    const dupRegisterRes = await request(app)
+      .post("/api/v1/auth/register")
+      .send({
+        mobile: "+919876511111",
+        password: "Password#2026",
+      });
+    expect(dupRegisterRes.status).toBe(409);
+    expect(dupRegisterRes.body.code).toBe("ACCOUNT_EXISTS");
+
+    const badPwLogin = await request(app)
+      .post("/api/v1/auth/login")
+      .send({
+        mobile: "+919876511111",
+        password: "WrongPassword",
+      });
+    expect(badPwLogin.status).toBe(401);
+
+    const goodPwLogin = await userCAgent
+      .post("/api/v1/auth/login")
+      .send({
+        mobile: "+919876511111",
+        password: "Password#2026",
+      });
+    expect(goodPwLogin.status).toBe(200);
+    const meCheck = await userCAgent.get("/api/v1/auth/me");
+    expect(meCheck.status).toBe(200);
+    expect(meCheck.body.data.user.mobile).toBe("+919876511111");
+
     // 6. User A uploads a valid image and verifies invalid upload is rejected
     const invalidUpload = await userAAgent
       .post("/api/v1/uploads/property-images")
@@ -315,6 +355,55 @@ describe("KulMitra Phase 2 API Integration Tests", () => {
     // Re-approve for suspension test
     await adminAgent.post(`/api/v1/admin/properties/${propA._id}/approve`);
 
+    // 14b. Broker/Builder creates an unlisted share-only property with price/size ranges & video link
+    const shareOnlyRes = await userBAgent
+      .post("/api/v1/users/me/properties")
+      .send({
+        purpose: "sell",
+        categoryId: categoryFlatId,
+        listerRole: "broker",
+        listOnMarketplace: false,
+        showListerContactOnShare: true,
+        listerContact: {
+          displayName: "Rohan Broker",
+          companyOrProject: "Metro Homes",
+          phone: "+919876500000",
+        },
+        title: "Private Share Only 2 & 3 BHK Residences",
+        description:
+          "Exclusive pre-launch units shared privately via link with price and size range.",
+        priceMode: "range",
+        salePriceMin: 8000000,
+        salePriceMax: 12000000,
+        areaMode: "range",
+        areaValueMin: 1100,
+        areaValueMax: 1750,
+        areaUnit: "sqft",
+        cityId,
+        localityId,
+        videos: [{ kind: "link", url: "https://youtu.be/dQw4w9WgXcQ", title: "Tour" }],
+      });
+    expect(shareOnlyRes.status).toBe(201);
+    const shareOnlyProp = shareOnlyRes.body.data.property;
+    expect(shareOnlyProp.status).toBe("unlisted");
+    expect(shareOnlyProp.shareToken).toMatch(/^km-/);
+
+    // Must NOT appear in public marketplace search
+    const publicListCheck = await request(app).get("/api/v1/properties");
+    expect(
+      publicListCheck.body.data.some((p) => p.id === String(shareOnlyProp._id))
+    ).toBe(false);
+
+    // MUST be accessible via /api/v1/properties/share/:token with listerContact
+    const sharedFetch = await request(app).get(
+      `/api/v1/properties/share/${shareOnlyProp.shareToken}`
+    );
+    expect(sharedFetch.status).toBe(200);
+    expect(sharedFetch.body.data.property.listerContact.displayName).toBe(
+      "Rohan Broker"
+    );
+    expect(sharedFetch.body.data.property.salePriceMax).toBe(12000000);
+
     // 15. Super Admin creates KulMitra inventory (rent) and verifies mark-sold is rejected on rent
     const kulmitrRent = await adminAgent.post("/api/v1/admin/properties").send({
       purpose: "rent",
@@ -369,9 +458,9 @@ describe("KulMitra Phase 2 API Integration Tests", () => {
     // 17. Dashboard KPIs reflect real DB records
     const kpiRes = await adminAgent.get("/api/v1/admin/dashboard/overview");
     expect(kpiRes.status).toBe(200);
-    expect(kpiRes.body.data.kpis.totalUsers).toBe(2);
+    expect(kpiRes.body.data.kpis.totalUsers).toBe(3);
     expect(kpiRes.body.data.kpis.kulmitrProperties).toBe(1);
-    expect(kpiRes.body.data.kpis.userProperties).toBe(1);
+    expect(kpiRes.body.data.kpis.userProperties).toBe(2);
     expect(kpiRes.body.data.kpis.totalEnquiries).toBe(1);
 
     // Clean up test uploaded file

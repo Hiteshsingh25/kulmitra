@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { inspectImageBuffer } from "../src/config/storage.js";
+import { inspectImageBuffer, inspectVideoBuffer } from "../src/config/storage.js";
+import {
+  loginPasswordSchema,
+  registerPasswordSchema,
+} from "../src/modules/auth/auth.validation.js";
+import { userCreatePropertySchema } from "../src/modules/properties/properties.validation.js";
 import {
   hashOtp,
   issueAdminToken,
@@ -92,5 +97,70 @@ describe("Backend Unit Tests", () => {
     const masked = maskPhoneNumbers("Text 98765-43210 or wa.me/919876543210");
     expect(masked.masked).toBe(true);
     expect(masked.text).not.toContain("98765");
+  });
+
+  it("validates price/area ranges, lister roles, videos, and unlisted share properties", () => {
+    const mp4Header = Buffer.from([
+      0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d,
+    ]);
+    expect(inspectVideoBuffer(mp4Header, "video/mp4").valid).toBe(true);
+    expect(inspectVideoBuffer(mp4Header, "video/webm").valid).toBe(false);
+
+    const validRange = userCreatePropertySchema.safeParse({
+      purpose: "sell",
+      categoryId: "cat1",
+      listerRole: "builder",
+      listOnMarketplace: false,
+      showListerContactOnShare: true,
+      title: "Builder Project 2 & 3 BHK Residences",
+      description: "Spacious residences with clubhouse, pool, and landscaped gardens.",
+      priceMode: "range",
+      salePriceMin: 8500000,
+      salePriceMax: 12500000,
+      areaMode: "range",
+      areaValueMin: 1200,
+      areaValueMax: 1850,
+      areaUnit: "sqft",
+      cityId: "city1",
+      localityId: "loc1",
+      videos: [{ kind: "link", url: "https://youtu.be/dQw4w9WgXcQ", title: "Tour" }],
+    });
+    expect(validRange.success).toBe(true);
+
+    const invalidMaxLessThanMin = userCreatePropertySchema.safeParse({
+      purpose: "sell",
+      categoryId: "cat1",
+      title: "Invalid Range Listing",
+      description: "Spacious residences with clubhouse, pool, and landscaped gardens.",
+      priceMode: "range",
+      salePriceMin: 12500000,
+      salePriceMax: 8500000,
+      areaMode: "fixed",
+      areaValue: 1200,
+      areaUnit: "sqft",
+      cityId: "city1",
+      localityId: "loc1",
+    });
+    expect(invalidMaxLessThanMin.success).toBe(false);
+
+    expect(
+      registerPasswordSchema.safeParse({
+        mobile: "+919876543210",
+        password: "secret123",
+        name: "Hitesh",
+      }).success
+    ).toBe(true);
+    expect(
+      registerPasswordSchema.safeParse({
+        mobile: "+919876543210",
+        password: "123",
+      }).success
+    ).toBe(false);
+    expect(
+      loginPasswordSchema.safeParse({
+        mobile: "+919876543210",
+        password: "secret123",
+      }).success
+    ).toBe(true);
   });
 });

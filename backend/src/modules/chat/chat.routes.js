@@ -23,6 +23,7 @@ import {
 const startThreadSchema = z.object({
   propertyId: z.string().trim().min(1, "Property reference is required."),
   initialMessage: z.string().trim().max(2000).optional(),
+  shareToken: z.string().trim().max(64).optional(),
 });
 
 const sendMessageSchema = z.object({
@@ -250,7 +251,7 @@ userChatRouter.post(
   validateBody(startThreadSchema),
   async (req, res, next) => {
     try {
-      const { propertyId, initialMessage } = req.validatedBody;
+      const { propertyId, initialMessage, shareToken } = req.validatedBody;
       if (!isValidObjectId(propertyId)) {
         return next(new AppError(400, "INVALID_PROPERTY_ID", "Invalid property ID."));
       }
@@ -262,11 +263,21 @@ userChatRouter.post(
         }
       }
 
-      const property = await Property.findOne({
-        _id: propertyId,
-        status: "published",
-        deletedAt: null,
-      }).lean();
+      const propertyQuery = shareToken
+        ? {
+            _id: propertyId,
+            shareToken,
+            shareEnabled: true,
+            status: { $nin: ["rejected", "inactive"] },
+            deletedAt: null,
+          }
+        : {
+            _id: propertyId,
+            status: "published",
+            deletedAt: null,
+          };
+
+      const property = await Property.findOne(propertyQuery).lean();
 
       if (!property) {
         return next(

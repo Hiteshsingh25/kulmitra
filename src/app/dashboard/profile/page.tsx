@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, KeyRound, Loader2 } from "lucide-react";
 import {
   fetchCities,
   fetchCurrentUser,
+  setAccountPassword,
   updateMyProfile,
 } from "@/lib/api-client";
 import { formatDateLabel } from "@/lib/formatters";
@@ -20,6 +21,10 @@ export default function UserProfilePage() {
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [savingPassword, setSavingPassword] = useState(false);
+  const [pwError, setPwError] = useState<string | null>(null);
+  const [pwSuccess, setPwSuccess] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -69,6 +74,28 @@ export default function UserProfilePage() {
     }
   };
 
+  const handleSavePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPwError(null);
+    setPwSuccess(null);
+    if (newPassword.length < 6) {
+      setPwError("Password must be at least 6 characters.");
+      return;
+    }
+    setSavingPassword(true);
+    try {
+      const res = await setAccountPassword(newPassword);
+      setPwSuccess(res.message);
+      setNewPassword("");
+    } catch (err) {
+      setPwError(
+        err instanceof Error ? err.message : "Unable to update password."
+      );
+    } finally {
+      setSavingPassword(false);
+    }
+  };
+
   if (loading || !user) {
     return (
       <div className="flex items-center justify-center py-16 text-sm text-stone-500">
@@ -79,7 +106,7 @@ export default function UserProfilePage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl space-y-6">
       <form
         onSubmit={handleSave}
         className="space-y-6 rounded-md border border-stone-200 bg-white p-6 sm:p-8"
@@ -198,6 +225,76 @@ export default function UserProfilePage() {
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             )}
             <span>{saving ? "Saving..." : "Save Profile"}</span>
+          </button>
+        </div>
+      </form>
+
+      <form
+        onSubmit={handleSavePassword}
+        className="space-y-4 rounded-md border border-stone-200 bg-white p-6 sm:p-8"
+      >
+        <div className="flex items-start gap-2.5">
+          <KeyRound className="mt-1 h-5 w-5 text-forest-700" aria-hidden="true" />
+          <div>
+            <h2 className="font-serif text-xl font-semibold text-stone-900">
+              Account Password
+            </h2>
+            <p className="mt-0.5 text-xs text-stone-500">
+              Set or update a password so you can sign in anytime with your
+              mobile number and password.
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <label
+            htmlFor="profile-new-password"
+            className="block text-xs font-medium text-stone-700"
+          >
+            New Password
+          </label>
+          <input
+            id="profile-new-password"
+            type="password"
+            minLength={6}
+            required
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            placeholder="Minimum 6 characters"
+            className="mt-1.5 w-full rounded border border-stone-300 bg-stone-50/50 px-3 py-2.5 text-sm text-stone-900 focus:border-forest-700 focus:bg-white"
+          />
+        </div>
+
+        {pwError && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded border border-red-200 bg-red-50 p-3 text-xs text-red-800"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{pwError}</span>
+          </div>
+        )}
+
+        {pwSuccess && (
+          <div
+            role="status"
+            className="flex items-start gap-2 rounded border border-forest-200 bg-forest-50 p-3 text-xs text-forest-800"
+          >
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{pwSuccess}</span>
+          </div>
+        )}
+
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={savingPassword}
+            className="inline-flex items-center gap-2 rounded bg-stone-900 px-5 py-2.5 text-sm font-medium text-stone-50 hover:bg-stone-800 disabled:opacity-60"
+          >
+            {savingPassword && (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            )}
+            <span>{savingPassword ? "Updating..." : "Save Password"}</span>
           </button>
         </div>
       </form>

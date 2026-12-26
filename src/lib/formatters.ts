@@ -3,6 +3,7 @@ import {
   CallbackStatus,
   CallbackTimeSlot,
   FurnishingStatus,
+  ListerRole,
   OwnedProperty,
   PropertyPurpose,
   PropertyStatus,
@@ -24,43 +25,135 @@ export function formatIndianCurrency(amount: number): string {
 }
 
 export function formatPublicPropertyPrice(
-  property: Pick<PublicProperty, "purpose" | "salePrice" | "monthlyRent">
+  property: Pick<
+    PublicProperty,
+    | "purpose"
+    | "priceMode"
+    | "salePrice"
+    | "salePriceMin"
+    | "salePriceMax"
+    | "monthlyRent"
+    | "monthlyRentMin"
+    | "monthlyRentMax"
+  >
 ): string {
-  if (property.purpose === "sell" && typeof property.salePrice === "number") {
-    return formatIndianCurrency(property.salePrice);
+  if (property.purpose === "sell") {
+    if (
+      property.priceMode === "range" &&
+      typeof property.salePriceMin === "number" &&
+      typeof property.salePriceMax === "number" &&
+      property.salePriceMax > property.salePriceMin
+    ) {
+      return `${formatIndianCurrency(property.salePriceMin)} – ${formatIndianCurrency(
+        property.salePriceMax
+      )}`;
+    }
+    if (typeof property.salePrice === "number") {
+      return formatIndianCurrency(property.salePrice);
+    }
   }
-  if (property.purpose === "rent" && typeof property.monthlyRent === "number") {
-    return `${formatIndianCurrency(property.monthlyRent)} / month`;
+  if (property.purpose === "rent") {
+    if (
+      property.priceMode === "range" &&
+      typeof property.monthlyRentMin === "number" &&
+      typeof property.monthlyRentMax === "number" &&
+      property.monthlyRentMax > property.monthlyRentMin
+    ) {
+      return `${formatIndianCurrency(
+        property.monthlyRentMin
+      )} – ${formatIndianCurrency(property.monthlyRentMax)} / month`;
+    }
+    if (typeof property.monthlyRent === "number") {
+      return `${formatIndianCurrency(property.monthlyRent)} / month`;
+    }
   }
   return "Price on Request";
 }
 
 export function formatOwnedPropertyPrice(
-  property: Pick<OwnedProperty, "purpose" | "salePrice" | "monthlyRent">
+  property: Pick<
+    OwnedProperty,
+    | "purpose"
+    | "priceMode"
+    | "salePrice"
+    | "salePriceMin"
+    | "salePriceMax"
+    | "monthlyRent"
+    | "monthlyRentMin"
+    | "monthlyRentMax"
+  >
 ): string {
-  if (property.purpose === "sell" && typeof property.salePrice === "number") {
-    return formatIndianCurrency(property.salePrice);
+  if (property.purpose === "sell") {
+    if (
+      property.priceMode === "range" &&
+      typeof property.salePriceMin === "number" &&
+      typeof property.salePriceMax === "number" &&
+      property.salePriceMax > property.salePriceMin
+    ) {
+      return `${formatIndianCurrency(property.salePriceMin)} – ${formatIndianCurrency(
+        property.salePriceMax
+      )}`;
+    }
+    if (typeof property.salePrice === "number") {
+      return formatIndianCurrency(property.salePrice);
+    }
   }
-  if (property.purpose === "rent" && typeof property.monthlyRent === "number") {
-    return `${formatIndianCurrency(property.monthlyRent)} / month`;
+  if (property.purpose === "rent") {
+    if (
+      property.priceMode === "range" &&
+      typeof property.monthlyRentMin === "number" &&
+      typeof property.monthlyRentMax === "number" &&
+      property.monthlyRentMax > property.monthlyRentMin
+    ) {
+      return `${formatIndianCurrency(
+        property.monthlyRentMin
+      )} – ${formatIndianCurrency(property.monthlyRentMax)} / month`;
+    }
+    if (typeof property.monthlyRent === "number") {
+      return `${formatIndianCurrency(property.monthlyRent)} / month`;
+    }
   }
   return "—";
 }
 
 export function formatArea(
   value?: number | null,
-  unit?: AreaUnit | null
-): string | null {
-  if (typeof value !== "number" || value <= 0 || !unit) {
-    return null;
+  unit?: AreaUnit | null,
+  range?: {
+    areaMode?: "fixed" | "range";
+    areaValueMin?: number | null;
+    areaValueMax?: number | null;
   }
+): string | null {
+  if (!unit) return null;
   const unitLabels: Record<AreaUnit, string> = {
     sqft: "sq. ft.",
     sqyd: "sq. yd.",
-    acre: value === 1 ? "acre" : "acres",
+    acre: "acres",
   };
-  return `${value.toLocaleString("en-IN")} ${unitLabels[unit]}`;
+  if (
+    range?.areaMode === "range" &&
+    typeof range.areaValueMin === "number" &&
+    typeof range.areaValueMax === "number" &&
+    range.areaValueMax > range.areaValueMin
+  ) {
+    return `${range.areaValueMin.toLocaleString(
+      "en-IN"
+    )} – ${range.areaValueMax.toLocaleString("en-IN")} ${unitLabels[unit]}`;
+  }
+  if (typeof value !== "number" || value <= 0) {
+    return null;
+  }
+  const singleLabel =
+    unit === "acre" && value === 1 ? "acre" : unitLabels[unit];
+  return `${value.toLocaleString("en-IN")} ${singleLabel}`;
 }
+
+export const LISTER_ROLE_LABELS: Record<ListerRole, string> = {
+  owner: "Owner",
+  broker: "Broker / Agent",
+  builder: "Builder / Developer",
+};
 
 export const PURPOSE_LABELS: Record<PropertyPurpose, string> = {
   sell: "For Buy",
@@ -84,6 +177,10 @@ export const PROPERTY_STATUS_META: Record<
   published: {
     label: "Published",
     className: "border-forest-200 bg-forest-50 text-forest-800",
+  },
+  unlisted: {
+    label: "Share Link Only",
+    className: "border-sky-200 bg-sky-50 text-sky-900",
   },
   rejected: {
     label: "Rejected",

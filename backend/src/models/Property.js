@@ -29,6 +29,42 @@ const propertyImageSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const propertyVideoSchema = new mongoose.Schema(
+  {
+    kind: {
+      type: String,
+      enum: ["upload", "link"],
+      required: true,
+    },
+    uploadId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Upload",
+      default: undefined,
+    },
+    url: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 600,
+    },
+    storageKey: {
+      type: String,
+      default: undefined,
+    },
+    title: {
+      type: String,
+      trim: true,
+      maxlength: 160,
+      default: "",
+    },
+    sortOrder: {
+      type: Number,
+      default: 0,
+    },
+  },
+  { _id: false }
+);
+
 const propertySchema = new mongoose.Schema(
   {
     title: {
@@ -71,6 +107,35 @@ const propertySchema = new mongoose.Schema(
       default: undefined,
       index: true,
     },
+    listerRole: {
+      type: String,
+      enum: ["owner", "broker", "builder"],
+      default: "owner",
+    },
+    listOnMarketplace: {
+      type: Boolean,
+      default: true,
+      index: true,
+    },
+    shareToken: {
+      type: String,
+      trim: true,
+      unique: true,
+      sparse: true,
+    },
+    shareEnabled: {
+      type: Boolean,
+      default: true,
+    },
+    showListerContactOnShare: {
+      type: Boolean,
+      default: false,
+    },
+    listerContact: {
+      displayName: { type: String, trim: true, maxlength: 120, default: "" },
+      companyOrProject: { type: String, trim: true, maxlength: 140, default: "" },
+      phone: { type: String, trim: true, maxlength: 24, default: "" },
+    },
     categoryId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Category",
@@ -82,12 +147,37 @@ const propertySchema = new mongoose.Schema(
       trim: true,
       required: true,
     },
+    priceMode: {
+      type: String,
+      enum: ["fixed", "range"],
+      default: "fixed",
+    },
     salePrice: {
       type: Number,
       min: 1,
       default: undefined,
     },
+    salePriceMin: {
+      type: Number,
+      min: 1,
+      default: undefined,
+    },
+    salePriceMax: {
+      type: Number,
+      min: 1,
+      default: undefined,
+    },
     monthlyRent: {
+      type: Number,
+      min: 1,
+      default: undefined,
+    },
+    monthlyRentMin: {
+      type: Number,
+      min: 1,
+      default: undefined,
+    },
+    monthlyRentMax: {
       type: Number,
       min: 1,
       default: undefined,
@@ -141,10 +231,25 @@ const propertySchema = new mongoose.Schema(
       locality: { type: String, required: true, trim: true },
       state: { type: String, required: true, trim: true },
     },
+    areaMode: {
+      type: String,
+      enum: ["fixed", "range"],
+      default: "fixed",
+    },
     areaValue: {
       type: Number,
       required: true,
       min: 1,
+    },
+    areaValueMin: {
+      type: Number,
+      min: 1,
+      default: undefined,
+    },
+    areaValueMax: {
+      type: Number,
+      min: 1,
+      default: undefined,
     },
     areaUnit: {
       type: String,
@@ -168,6 +273,70 @@ const propertySchema = new mongoose.Schema(
       enum: ["furnished", "semi-furnished", "unfurnished"],
       default: undefined,
     },
+    projectName: {
+      type: String,
+      trim: true,
+      maxlength: 140,
+      default: undefined,
+    },
+    configuration: {
+      type: String,
+      trim: true,
+      maxlength: 120,
+      default: undefined,
+    },
+    facing: {
+      type: String,
+      trim: true,
+      maxlength: 40,
+      default: undefined,
+    },
+    floorNumber: {
+      type: String,
+      trim: true,
+      maxlength: 30,
+      default: undefined,
+    },
+    totalFloors: {
+      type: Number,
+      min: 0,
+      max: 200,
+      default: undefined,
+    },
+    parkingSpaces: {
+      type: String,
+      trim: true,
+      maxlength: 60,
+      default: undefined,
+    },
+    possessionStatus: {
+      type: String,
+      trim: true,
+      maxlength: 60,
+      default: undefined,
+    },
+    propertyAge: {
+      type: String,
+      trim: true,
+      maxlength: 60,
+      default: undefined,
+    },
+    reraId: {
+      type: String,
+      trim: true,
+      maxlength: 80,
+      default: undefined,
+    },
+    brochureUrl: {
+      type: String,
+      trim: true,
+      maxlength: 600,
+      default: undefined,
+    },
+    highlights: {
+      type: [String],
+      default: [],
+    },
     amenities: {
       type: [String],
       default: [],
@@ -176,9 +345,21 @@ const propertySchema = new mongoose.Schema(
       type: [propertyImageSchema],
       default: [],
     },
+    videos: {
+      type: [propertyVideoSchema],
+      default: [],
+    },
     status: {
       type: String,
-      enum: ["pending", "published", "rejected", "inactive", "sold", "rented"],
+      enum: [
+        "pending",
+        "published",
+        "rejected",
+        "inactive",
+        "sold",
+        "rented",
+        "unlisted",
+      ],
       default: "pending",
       index: true,
     },

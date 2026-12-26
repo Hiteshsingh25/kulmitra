@@ -29,7 +29,11 @@ export function PropertyCard({ property, priority = false }: PropertyCardProps) 
   const locationDisplay = [property.location.locality, property.location.city]
     .filter(Boolean)
     .join(", ");
-  const areaDisplay = formatArea(property.areaValue, property.areaUnit);
+  const areaDisplay = formatArea(property.areaValue, property.areaUnit, {
+    areaMode: property.areaMode,
+    areaValueMin: property.areaValueMin,
+    areaValueMax: property.areaValueMax,
+  });
   const primaryImage = property.primaryImage || property.images[0];
   const availabilityLabel = formatDateLabel(property.availableFrom);
 

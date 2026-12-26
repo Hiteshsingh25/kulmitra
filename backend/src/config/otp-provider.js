@@ -1,4 +1,5 @@
 import { env } from "../config/env.js";
+import { AppError } from "../utils/errors.js";
 
 class MockDevOtpProvider {
   constructor() {
@@ -7,7 +8,11 @@ class MockDevOtpProvider {
 
   async sendOtp({ mobile }) {
     if (env.isProd) {
-      throw new Error("Mock OTP provider cannot be used in production.");
+      throw new AppError(
+        503,
+        "OTP_PROVIDER_NOT_CONFIGURED",
+        "SMS OTP is not available in production without an SMS provider. Please sign in or register using Mobile & Password."
+      );
     }
     // Never log plaintext OTP. In development/test, the gated DEV_MOCK_OTP is used.
     return {
@@ -25,8 +30,10 @@ export function createOtpProvider() {
   return {
     isMock: false,
     async sendOtp() {
-      throw new Error(
-        "OTP SMS provider is not configured. Set OTP_PROVIDER, OTP_API_KEY, and OTP_SENDER_ID."
+      throw new AppError(
+        503,
+        "OTP_PROVIDER_NOT_CONFIGURED",
+        "SMS OTP is currently unavailable because no SMS provider is configured. Please sign in or register using Mobile & Password."
       );
     },
   };

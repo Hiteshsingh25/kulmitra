@@ -3,10 +3,13 @@ export type PropertySource = "kulmitr" | "user";
 export type PropertyStatus =
   | "pending"
   | "published"
+  | "unlisted"
   | "rejected"
   | "inactive"
   | "sold"
   | "rented";
+export type ListerRole = "owner" | "broker" | "builder";
+export type PriceOrAreaMode = "fixed" | "range";
 export type AreaUnit = "sqft" | "sqyd" | "acre";
 export type FurnishingStatus = "furnished" | "semi-furnished" | "unfurnished";
 export type EnquiryStatus = "new" | "contacted" | "follow_up" | "closed" | "spam";
@@ -315,6 +318,22 @@ export interface PublicPropertyImage {
   sortOrder: number;
 }
 
+export interface PropertyVideoItem {
+  kind: "upload" | "link";
+  uploadId?: string;
+  url: string;
+  storageKey?: string;
+  title?: string;
+  sortOrder?: number;
+}
+
+export interface SharedListerContact {
+  displayName: string;
+  companyOrProject: string;
+  phone: string;
+  listerRole: ListerRole;
+}
+
 export interface PublicProperty {
   id: string;
   title: string;
@@ -323,10 +342,16 @@ export interface PublicProperty {
   purpose: PropertyPurpose;
   source: PropertySource;
   sourceLabel: "KulMitra" | "User Listing";
+  listerRole?: ListerRole;
   categoryId: string | null;
   propertyTypeLabel: string;
+  priceMode?: PriceOrAreaMode;
   salePrice: number | null;
+  salePriceMin?: number | null;
+  salePriceMax?: number | null;
   monthlyRent: number | null;
+  monthlyRentMin?: number | null;
+  monthlyRentMax?: number | null;
   securityDeposit: number | null;
   availableFrom: string | null;
   cityId: string | null;
@@ -338,17 +363,39 @@ export interface PublicProperty {
     state: string;
     addressLine: string | null;
   };
+  areaMode?: PriceOrAreaMode;
   areaValue: number;
+  areaValueMin?: number | null;
+  areaValueMax?: number | null;
   areaUnit: AreaUnit;
   bedrooms: number | null;
   bathrooms: number | null;
   furnishing: FurnishingStatus | null;
+  projectName?: string | null;
+  configuration?: string | null;
+  facing?: string | null;
+  floorNumber?: string | null;
+  totalFloors?: number | null;
+  parkingSpaces?: string | null;
+  possessionStatus?: string | null;
+  propertyAge?: string | null;
+  reraId?: string | null;
+  brochureUrl?: string | null;
+  highlights?: string[];
   amenities: string[];
   primaryImage: PublicPropertyImage | null;
   images: PublicPropertyImage[];
+  videos?: PropertyVideoItem[];
   featured: boolean;
   publishedAt: string;
   createdAt: string;
+}
+
+export interface SharedProperty extends PublicProperty {
+  status: PropertyStatus;
+  listOnMarketplace: boolean;
+  shareToken: string;
+  listerContact: SharedListerContact | null;
 }
 
 export interface OwnedProperty {
@@ -359,10 +406,25 @@ export interface OwnedProperty {
   purpose: PropertyPurpose;
   source: PropertySource;
   ownerUserId?: string;
+  listerRole?: ListerRole;
+  listOnMarketplace?: boolean;
+  shareToken?: string;
+  shareEnabled?: boolean;
+  showListerContactOnShare?: boolean;
+  listerContact?: {
+    displayName?: string;
+    companyOrProject?: string;
+    phone?: string;
+  };
   categoryId: string;
   propertyTypeLabel: string;
+  priceMode?: PriceOrAreaMode;
   salePrice?: number;
+  salePriceMin?: number;
+  salePriceMax?: number;
   monthlyRent?: number;
+  monthlyRentMin?: number;
+  monthlyRentMax?: number;
   securityDeposit?: number;
   availableFrom?: string;
   stateId: string;
@@ -375,11 +437,25 @@ export interface OwnedProperty {
     locality: string;
     state: string;
   };
+  areaMode?: PriceOrAreaMode;
   areaValue: number;
+  areaValueMin?: number;
+  areaValueMax?: number;
   areaUnit: AreaUnit;
   bedrooms?: number;
   bathrooms?: number;
   furnishing?: FurnishingStatus;
+  projectName?: string;
+  configuration?: string;
+  facing?: string;
+  floorNumber?: string;
+  totalFloors?: number;
+  parkingSpaces?: string;
+  possessionStatus?: string;
+  propertyAge?: string;
+  reraId?: string;
+  brochureUrl?: string;
+  highlights?: string[];
   amenities?: string[];
   images: {
     uploadId?: string;
@@ -388,6 +464,7 @@ export interface OwnedProperty {
     alt?: string;
     sortOrder?: number;
   }[];
+  videos?: PropertyVideoItem[];
   status: PropertyStatus;
   rejectionReason?: string;
   featured: boolean;
@@ -412,6 +489,7 @@ export interface UserDashboardCounts {
   total: number;
   pending: number;
   published: number;
+  unlisted: number;
   rejected: number;
   inactive: number;
   sold: number;
@@ -422,8 +500,10 @@ export interface UploadedImage {
   uploadId: string;
   url: string;
   storageKey: string;
+  fileType?: "image" | "video";
   mimeType: string;
   sizeBytes: number;
+  duration?: number;
 }
 
 export interface PaginationMeta {

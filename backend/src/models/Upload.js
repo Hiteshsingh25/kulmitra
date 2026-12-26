@@ -21,6 +21,11 @@ const uploadSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    fileType: {
+      type: String,
+      enum: ["image", "video"],
+      default: "image",
+    },
     mimeType: {
       type: String,
       required: true,
@@ -34,6 +39,10 @@ const uploadSchema = new mongoose.Schema(
       default: undefined,
     },
     height: {
+      type: Number,
+      default: undefined,
+    },
+    duration: {
       type: Number,
       default: undefined,
     },

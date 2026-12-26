@@ -1,6 +1,10 @@
 import { Router } from "express";
 import multer from "multer";
-import { inspectImageBuffer, storageProvider } from "../../config/storage.js";
+import {
+  inspectImageBuffer,
+  inspectVideoBuffer,
+  storageProvider,
+} from "../../config/storage.js";
 import { Upload } from "../../models/Upload.js";
 import { WebsiteSettings } from "../../models/WebsiteSettings.js";
 import { Session } from "../../models/Session.js";
@@ -12,7 +16,7 @@ import { AppError, sendSuccess } from "../../utils/errors.js";
 import { verifyAdminToken, verifyUserToken } from "../../utils/tokens.js";
 import { isValidObjectId } from "../../utils/validators.js";
 
-const MAX_MULTER_SIZE_BYTES = 25 * 1024 * 1024;
+const MAX_MULTER_SIZE_BYTES = 35 * 1024 * 1024;
 const MAX_FILES_PER_REQUEST = 15;
 
 const uploadMiddleware = multer({
@@ -140,6 +144,7 @@ router.post(
           uploadedById: req.actor.id,
           storageKey: saved.storageKey,
           url: saved.url,
+          fileType: "image",
           mimeType: check.mimeType,
           sizeBytes: file.size,
           width: check.width,
@@ -149,6 +154,7 @@ router.post(
           uploadId: doc._id,
           url: doc.url,
           storageKey: doc.storageKey,
+          fileType: "image",
           mimeType: doc.mimeType,
           sizeBytes: doc.sizeBytes,
         });
@@ -158,6 +164,89 @@ router.post(
         res,
         { uploads: createdUploads },
         `${createdUploads.length} image(s) uploaded successfully.`,
+        201
+      );
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+router.post(
+  "/property-videos",
+  authenticateUserOrAdmin,
+  uploadMiddleware.array("videos", 2),
+  async (req, res, next) => {
+    try {
+      const files = req.files;
+      if (!Array.isArray(files) || files.length === 0) {
+        return next(
+          new AppError(400, "NO_FILES", "Please select a video file to upload.")
+        );
+      }
+
+      const settingsDoc = await WebsiteSettings.findOne({
+        singletonKey: "MAIN_WEBSITE_SETTINGS",
+      }).lean();
+      const maxMb = settingsDoc?.mediaLimits?.videoMaxSizeMb || 30;
+      const allowedFormats = settingsDoc?.mediaLimits?.videoAllowedFormats?.length
+        ? settingsDoc.mediaLimits.videoAllowedFormats
+        : ["video/mp4", "video/webm"];
+
+      const inspected = files.map((file) => {
+        if (file.size > maxMb * 1024 * 1024) {
+          throw new AppError(
+            400,
+            "FILE_TOO_LARGE",
+            `Video "${file.originalname}" exceeds maximum allowed size of ${maxMb} MB.`
+          );
+        }
+        const check = inspectVideoBuffer(file.buffer, file.mimetype);
+        if (!check.valid) {
+          throw new AppError(400, "INVALID_VIDEO_FILE", check.reason);
+        }
+        if (!allowedFormats.includes(check.mimeType)) {
+          throw new AppError(
+            400,
+            "UNSUPPORTED_FORMAT",
+            `Video format "${check.mimeType}" is currently disabled in Website Settings.`
+          );
+        }
+        return { file, check };
+      });
+
+      const createdUploads = [];
+      for (const { file, check } of inspected) {
+        const saved = await storageProvider.saveObject(
+          file.buffer,
+          check.mimeType,
+          "properties"
+        );
+        const doc = await Upload.create({
+          uploadedByType: req.actor.type,
+          uploadedById: req.actor.id,
+          storageKey: saved.storageKey,
+          url: saved.url,
+          fileType: "video",
+          mimeType: check.mimeType,
+          sizeBytes: file.size,
+          duration: check.duration,
+        });
+        createdUploads.push({
+          uploadId: doc._id,
+          url: doc.url,
+          storageKey: doc.storageKey,
+          fileType: "video",
+          mimeType: doc.mimeType,
+          sizeBytes: doc.sizeBytes,
+          duration: doc.duration,
+        });
+      }
+
+      return sendSuccess(
+        res,
+        { uploads: createdUploads },
+        `${createdUploads.length} video(s) uploaded successfully.`,
         201
       );
     } catch (err) {

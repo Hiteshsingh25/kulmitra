@@ -7,6 +7,27 @@ import {
   logoutSuperAdmin,
 } from "./admin-auth.service.js";
 
+function adminCookieOptions(req, ttlMs) {
+  const proto = req.headers["x-forwarded-proto"];
+  const isHttps =
+    req.secure ||
+    (typeof proto === "string" && proto.split(",")[0].trim() === "https");
+  const secure =
+    process.env.COOKIE_SECURE === "true"
+      ? true
+      : process.env.COOKIE_SECURE === "false"
+        ? false
+        : env.isProd && isHttps;
+
+  return {
+    httpOnly: true,
+    sameSite: "lax",
+    secure,
+    ...(typeof ttlMs === "number" ? { maxAge: ttlMs } : {}),
+    path: "/",
+  };
+}
+
 export async function adminLoginController(req, res, next) {
   try {
     const result = await loginSuperAdmin({
@@ -14,13 +35,7 @@ export async function adminLoginController(req, res, next) {
       requestId: req.requestId,
     });
 
-    res.cookie(ADMIN_COOKIE_NAME, result.token, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: env.cookieSecure,
-      maxAge: result.ttlMs,
-      path: "/",
-    });
+    res.cookie(ADMIN_COOKIE_NAME, result.token, adminCookieOptions(req, result.ttlMs));
 
     return sendSuccess(
       res,
@@ -35,7 +50,7 @@ export async function adminLoginController(req, res, next) {
 export async function adminLogoutController(req, res, next) {
   try {
     await logoutSuperAdmin(req.adminSessionId, req.superAdmin._id, req.requestId);
-    res.clearCookie(ADMIN_COOKIE_NAME, { path: "/" });
+    res.clearCookie(ADMIN_COOKIE_NAME, adminCookieOptions(req));
     return sendSuccess(res, {}, "Super Admin signed out.");
   } catch (err) {
     return next(err);

@@ -32,6 +32,7 @@ const createPropertyEnquirySchema = z.object({
     .optional()
     .default("anytime"),
   preferredDate: z.string().trim().max(40).optional(),
+  shareToken: z.string().trim().max(64).optional(),
 });
 
 const trackCallbackSchema = z.object({
@@ -91,11 +92,21 @@ publicEnquiryRouter.post(
         return next(new AppError(400, "INVALID_PROPERTY_ID", "Invalid property ID."));
       }
 
-      const property = await Property.findOne({
-        _id: body.propertyId,
-        status: "published",
-        deletedAt: null,
-      }).lean();
+      const propertyQuery = body.shareToken
+        ? {
+            _id: body.propertyId,
+            shareToken: body.shareToken,
+            shareEnabled: true,
+            status: { $nin: ["rejected", "inactive"] },
+            deletedAt: null,
+          }
+        : {
+            _id: body.propertyId,
+            status: "published",
+            deletedAt: null,
+          };
+
+      const property = await Property.findOne(propertyQuery).lean();
 
       if (!property) {
         return next(

@@ -33,6 +33,7 @@ import {
 interface EnquiryPanelProps {
   propertyId: string;
   propertySlug?: string;
+  shareToken?: string;
   sourceLabel: "KulMitra" | "User Listing";
 }
 
@@ -54,6 +55,7 @@ function splitMobileForInput(mobile?: string | null): {
 export function EnquiryPanel({
   propertyId,
   propertySlug = "",
+  shareToken,
   sourceLabel,
 }: EnquiryPanelProps) {
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -137,6 +139,7 @@ export function EnquiryPanel({
         preferredTimeSlot: intent === "callback" ? preferredTimeSlot : undefined,
         preferredDate:
           intent === "callback" && preferredDate ? preferredDate : undefined,
+        shareToken,
       });
 
       setSuccessMsg(res.message);
@@ -611,6 +614,7 @@ export function EnquiryPanel({
       <PropertyChatWidget
         propertyId={propertyId}
         propertySlug={propertySlug}
+        shareToken={shareToken}
         sourceLabel={sourceLabel}
       />
     </div>

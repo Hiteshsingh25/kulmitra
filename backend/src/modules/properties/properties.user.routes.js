@@ -9,13 +9,16 @@ import { AppError, sendList, sendSuccess } from "../../utils/errors.js";
 import { isValidObjectId, parsePagination, sanitizeText } from "../../utils/validators.js";
 import {
   createUserProperty,
+  generateOrRegenerateUserShareLink,
   getUserPropertyById,
   getUserPropertyDashboard,
   listUserProperties,
   softDeleteUserProperty,
   updateUserProperty,
+  updateUserShareSettings,
 } from "./properties.service.js";
 import {
+  shareSettingsSchema,
   userCreatePropertySchema,
   userUpdatePropertySchema,
 } from "./properties.validation.js";
@@ -155,6 +158,37 @@ router.delete("/me/properties/:id", async (req, res, next) => {
     return next(err);
   }
 });
+
+router.post("/me/properties/:id/share-link", async (req, res, next) => {
+  try {
+    const regenerate = Boolean(req.body?.regenerate);
+    const share = await generateOrRegenerateUserShareLink(
+      req.user._id,
+      req.params.id,
+      { regenerate }
+    );
+    return sendSuccess(res, share, "Share link ready.");
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.patch(
+  "/me/properties/:id/share-settings",
+  validateBody(shareSettingsSchema),
+  async (req, res, next) => {
+    try {
+      const result = await updateUserShareSettings(
+        req.user._id,
+        req.params.id,
+        req.validatedBody
+      );
+      return sendSuccess(res, result, "Share settings updated.");
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
 
 router.get("/me/callbacks", async (req, res, next) => {
   try {

@@ -26,12 +26,14 @@ import {
 interface PropertyChatWidgetProps {
   propertyId: string;
   propertySlug: string;
+  shareToken?: string;
   sourceLabel: "KulMitra" | "User Listing";
 }
 
 export function PropertyChatWidget({
   propertyId,
   propertySlug,
+  shareToken,
   sourceLabel,
 }: PropertyChatWidgetProps) {
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -64,7 +66,7 @@ export function PropertyChatWidget({
     setErrorMsg(null);
     setLoadingChat(true);
     try {
-      const res = await startOrOpenPropertyChat({ propertyId });
+      const res = await startOrOpenPropertyChat({ propertyId, shareToken });
       setThread(res.data.thread);
       setMessages(res.data.messages);
       setChatOpen(true);
@@ -143,7 +145,9 @@ export function PropertyChatWidget({
       ) : !user ? (
         <div className="mt-4">
           <Link
-            href={`/login?redirect=${encodeURIComponent(`/property/${propertySlug}`)}`}
+            href={`/login?redirect=${encodeURIComponent(
+              shareToken ? `/share/${shareToken}` : `/property/${propertySlug}`
+            )}`}
             className="inline-flex w-full items-center justify-center gap-2 rounded border border-forest-700 bg-forest-50 px-4 py-2.5 text-xs font-semibold text-forest-800 transition-colors hover:bg-forest-100"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />

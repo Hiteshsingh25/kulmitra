@@ -3,6 +3,7 @@ import { validateQuery } from "../../middleware/validate-request.js";
 import { sendList, sendSuccess } from "../../utils/errors.js";
 import {
   getPublicPropertyByIdOrSlug,
+  getSharedPropertyByToken,
   listFeaturedPublicProperties,
   listPublicProperties,
 } from "./properties.service.js";
@@ -35,6 +36,15 @@ router.get("/featured", async (req, res, next) => {
 router.get("/slug/:slug", async (req, res, next) => {
   try {
     const data = await getPublicPropertyByIdOrSlug({ slug: req.params.slug });
+    return sendSuccess(res, data);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get("/share/:token", async (req, res, next) => {
+  try {
+    const data = await getSharedPropertyByToken(req.params.token);
     return sendSuccess(res, data);
   } catch (err) {
     return next(err);

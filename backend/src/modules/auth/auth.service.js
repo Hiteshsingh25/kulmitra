@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import bcrypt from "bcryptjs";
 import { env } from "../../config/env.js";
 import { otpProvider } from "../../config/otp-provider.js";
 import { OtpChallenge } from "../../models/OtpChallenge.js";
@@ -15,6 +16,44 @@ const MAX_OTP_ATTEMPTS = 5;
 const MOBILE_WINDOW_MS = 15 * 60 * 1000;
 const MAX_CHALLENGES_PER_MOBILE_WINDOW = 5;
 const USER_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+function formatUserDto(user) {
+  return {
+    id: user._id,
+    name: user.name,
+    mobile: user.mobile,
+    email: user.email || null,
+    cityId: user.cityId || null,
+    accountStatus: user.accountStatus,
+    createdAt: user.createdAt,
+  };
+}
+
+async function createUserSessionResponse(user, { isNewUser = false } = {}) {
+  const now = new Date();
+  const sessionId = `usr_${crypto.randomUUID()}`;
+  const sessionExpiresAt = new Date(now.getTime() + USER_SESSION_TTL_MS);
+
+  await Session.create({
+    sessionId,
+    subjectType: "user",
+    subjectId: user._id,
+    expiresAt: sessionExpiresAt,
+  });
+
+  const token = issueUserToken({
+    sessionId,
+    userId: user._id,
+    ttlMs: USER_SESSION_TTL_MS,
+  });
+
+  return {
+    token,
+    ttlMs: USER_SESSION_TTL_MS,
+    isNewUser,
+    user: formatUserDto(user),
+  };
+}
 
 export async function requestOtpChallenge({ mobile }) {
   const normalized = normalizeMobile(mobile);
@@ -76,7 +115,13 @@ export async function requestOtpChallenge({ mobile }) {
     resendAvailableAt,
   });
 
-  await otpProvider.sendOtp({ mobile: normalized, otp });
+  try {
+    await otpProvider.sendOtp({ mobile: normalized, otp });
+  } catch (err) {
+    // Clean up undelivered challenge so retries aren't blocked by cooldown/rate limits
+    await OtpChallenge.deleteOne({ challengeId }).catch(() => {});
+    throw err;
+  }
 
   return {
     challengeId,
@@ -181,36 +226,101 @@ export async function verifyOtpChallenge({
     await user.save();
   }
 
-  const sessionId = `usr_${crypto.randomUUID()}`;
-  const sessionExpiresAt = new Date(now.getTime() + USER_SESSION_TTL_MS);
+  return createUserSessionResponse(user, { isNewUser });
+}
 
-  await Session.create({
-    sessionId,
-    subjectType: "user",
-    subjectId: user._id,
-    expiresAt: sessionExpiresAt,
+export async function registerWithPassword({
+  mobile,
+  password,
+  name,
+  email,
+  requestId,
+}) {
+  const normalized = normalizeMobile(mobile);
+  if (!normalized) {
+    throw new AppError(400, "INVALID_MOBILE", "Please enter a valid mobile number.");
+  }
+
+  const existing = await User.findOne({ mobile: normalized }).lean();
+  if (existing) {
+    throw new AppError(
+      409,
+      "ACCOUNT_EXISTS",
+      "An account with this mobile number already exists. Please sign in instead."
+    );
+  }
+
+  const passwordHash = await bcrypt.hash(password, 10);
+  const user = await User.create({
+    mobile: normalized,
+    name: name ? sanitizeText(name) : "",
+    email: email && email.trim() ? email.trim().toLowerCase() : undefined,
+    passwordHash,
+    accountStatus: "active",
   });
 
-  const token = issueUserToken({
-    sessionId,
-    userId: user._id,
-    ttlMs: USER_SESSION_TTL_MS,
-  });
-
-  return {
-    token,
-    ttlMs: USER_SESSION_TTL_MS,
-    isNewUser,
-    user: {
-      id: user._id,
-      name: user.name,
-      mobile: user.mobile,
-      email: user.email || null,
-      cityId: user.cityId || null,
-      accountStatus: user.accountStatus,
-      createdAt: user.createdAt,
+  await recordAuditEvent({
+    actorType: "user",
+    actorId: user._id,
+    action: "USER_REGISTERED",
+    entityType: "user",
+    entityId: user._id,
+    requestId,
+    afterSummary: {
+      method: "password",
+      mobileMasked: `${normalized.slice(0, 4)}****${normalized.slice(-2)}`,
     },
-  };
+  });
+
+  return createUserSessionResponse(user, { isNewUser: true });
+}
+
+export async function loginWithPassword({ mobile, password }) {
+  const normalized = normalizeMobile(mobile);
+  if (!normalized) {
+    throw new AppError(400, "INVALID_MOBILE", "Please enter a valid mobile number.");
+  }
+
+  const user = await User.findOne({ mobile: normalized }).select("+passwordHash");
+  if (!user) {
+    throw new AppError(
+      401,
+      "INVALID_CREDENTIALS",
+      "Invalid mobile number or password."
+    );
+  }
+
+  if (!user.passwordHash) {
+    throw new AppError(
+      400,
+      "PASSWORD_NOT_SET",
+      "This account does not have a password set yet. Please sign in using OTP or register with a new number."
+    );
+  }
+
+  const valid = await bcrypt.compare(password, user.passwordHash);
+  if (!valid) {
+    throw new AppError(
+      401,
+      "INVALID_CREDENTIALS",
+      "Invalid mobile number or password."
+    );
+  }
+
+  if (user.accountStatus === "suspended") {
+    throw new AppError(
+      403,
+      "ACCOUNT_SUSPENDED",
+      "Your account is suspended. Please contact KulMitra support."
+    );
+  }
+
+  return createUserSessionResponse(user, { isNewUser: false });
+}
+
+export async function setUserPassword({ userId, password }) {
+  const passwordHash = await bcrypt.hash(password, 10);
+  await User.updateOne({ _id: userId }, { $set: { passwordHash } });
 }
 
 export async function revokeUserSession(sessionId) {

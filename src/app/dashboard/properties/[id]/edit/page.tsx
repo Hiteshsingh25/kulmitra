@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { fetchMyPropertyById } from "@/lib/api-client";
 import { PropertyForm } from "@/components/property/PropertyForm";
+import { ShareLinkPanel } from "@/components/property/ShareLinkPanel";
 import { OwnedProperty } from "@/types/marketplace";
 
 export default function EditPropertyPage() {
@@ -62,17 +63,25 @@ export default function EditPropertyPage() {
           Edit property listing
         </h2>
         <p className="mt-1 text-sm text-stone-600">
-          Update specifications, pricing, or images for your listing.
+          Update specifications, videos, pricing/size ranges, or sharing
+          preferences for your property.
         </p>
       </div>
+
+      {property.shareToken && property.shareEnabled !== false && (
+        <ShareLinkPanel
+          shareToken={property.shareToken}
+          propertyTitle={property.title}
+          listOnMarketplace={property.listOnMarketplace !== false}
+        />
+      )}
 
       <PropertyForm
         mode="user"
         initialProperty={property}
-        onSuccess={() => {
-          window.setTimeout(() => {
-            router.push("/dashboard");
-          }, 900);
+        onSuccess={(updated) => {
+          setProperty(updated);
+          window.scrollTo({ top: 0, behavior: "smooth" });
         }}
         onCancel={() => router.push("/dashboard")}
       />

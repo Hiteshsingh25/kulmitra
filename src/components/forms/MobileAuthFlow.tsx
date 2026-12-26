@@ -7,13 +7,20 @@ import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
+  Eye,
+  EyeOff,
   Info,
+  KeyRound,
   Loader2,
+  Smartphone,
 } from "lucide-react";
 import { BrandMark } from "@/components/ui/BrandMark";
 import {
+  ApiError,
   fetchCurrentUser,
+  loginWithPassword,
   logoutUser,
+  registerWithPassword,
   sendOtp,
   verifyOtp,
 } from "@/lib/api-client";
@@ -35,12 +42,17 @@ export function MobileAuthFlow({ initialMode }: MobileAuthFlowProps) {
   const redirectTarget = searchParams.get("redirect") || "/dashboard";
 
   const [mode, setMode] = useState<"login" | "register">(initialMode);
+  const [authMethod, setAuthMethod] = useState<"password" | "otp">("password");
   const [step, setStep] = useState<"checking" | "mobile" | "otp" | "verified">(
     "checking"
   );
   const [countryCode, setCountryCode] = useState("+91");
   const [mobileNumber, setMobileNumber] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+
   const [challengeId, setChallengeId] = useState("");
   const [otpDigits, setOtpDigits] = useState<string[]>(
     Array(OTP_LENGTH).fill("")
@@ -48,6 +60,7 @@ export function MobileAuthFlow({ initialMode }: MobileAuthFlowProps) {
   const [resendTimer, setResendTimer] = useState(0);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
   const [user, setUser] = useState<UserProfile | null>(null);
 
@@ -79,9 +92,75 @@ export function MobileAuthFlow({ initialMode }: MobileAuthFlowProps) {
 
   const normalizedFullMobile = `${countryCode}${mobileNumber.replace(/\D/g, "")}`;
 
+  const completeSignIn = (signedInUser: UserProfile, msg: string) => {
+    setUser(signedInUser);
+    setInfoMsg(msg);
+    setStep("verified");
+    router.push(redirectTarget.startsWith("/") ? redirectTarget : "/dashboard");
+    router.refresh();
+  };
+
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    setErrorCode(null);
+    setInfoMsg(null);
+
+    const validationError = validateMobileNumber(mobileNumber, countryCode);
+    if (validationError) {
+      setErrorMsg(validationError);
+      return;
+    }
+
+    if (mode === "register") {
+      if (displayName.trim().length > 0 && displayName.trim().length < 2) {
+        setErrorMsg("Name must be at least 2 characters, or leave it blank.");
+        return;
+      }
+      if (password.length < 6) {
+        setErrorMsg("Password must be at least 6 characters.");
+        return;
+      }
+    } else if (!password) {
+      setErrorMsg("Please enter your password.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      if (mode === "register") {
+        const res = await registerWithPassword({
+          mobile: normalizedFullMobile,
+          password,
+          name: displayName.trim() || undefined,
+          email: email.trim() || undefined,
+        });
+        completeSignIn(res.data.user, res.message);
+      } else {
+        const res = await loginWithPassword({
+          mobile: normalizedFullMobile,
+          password,
+        });
+        completeSignIn(res.data.user, res.message);
+      }
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setErrorCode(err.code);
+      }
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Unable to sign in right now. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    setErrorCode(null);
     setInfoMsg(null);
 
     const validationError = validateMobileNumber(mobileNumber, countryCode);
@@ -109,6 +188,9 @@ export function MobileAuthFlow({ initialMode }: MobileAuthFlowProps) {
       setStep("otp");
       setTimeout(() => otpRefs.current[0]?.focus(), 50);
     } catch (err) {
+      if (err instanceof ApiError) {
+        setErrorCode(err.code);
+      }
       setErrorMsg(
         err instanceof Error
           ? err.message
@@ -122,6 +204,7 @@ export function MobileAuthFlow({ initialMode }: MobileAuthFlowProps) {
   const handleResendOtp = async () => {
     if (resendTimer > 0 || loading) return;
     setErrorMsg(null);
+    setErrorCode(null);
     setInfoMsg(null);
     setLoading(true);
     try {
@@ -196,11 +279,7 @@ export function MobileAuthFlow({ initialMode }: MobileAuthFlowProps) {
         otp: code,
         name: displayName.trim() || undefined,
       });
-      setUser(res.data.user);
-      setInfoMsg(res.message);
-      setStep("verified");
-      router.push(redirectTarget.startsWith("/") ? redirectTarget : "/dashboard");
-      router.refresh();
+      completeSignIn(res.data.user, res.message);
     } catch (err) {
       setErrorMsg(
         err instanceof Error ? err.message : "Verification failed. Please try again."
@@ -218,8 +297,10 @@ export function MobileAuthFlow({ initialMode }: MobileAuthFlowProps) {
     }
     setUser(null);
     setStep("mobile");
+    setPassword("");
     setOtpDigits(Array(OTP_LENGTH).fill(""));
     setErrorMsg(null);
+    setErrorCode(null);
     setInfoMsg(null);
   };
 
@@ -244,16 +325,18 @@ export function MobileAuthFlow({ initialMode }: MobileAuthFlowProps) {
             </h1>
             <p className="mt-2 text-sm text-stone-600">
               {mode === "register"
-                ? "Register with your mobile number to list and manage properties."
-                : "Sign in with your mobile number and OTP."}
+                ? "Create your account to list, share, and manage properties."
+                : "Sign in to manage your properties, chats, and callbacks."}
             </p>
 
+            {/* Login vs Register */}
             <div className="mt-5 grid grid-cols-2 gap-1 rounded bg-stone-100 p-1">
               <button
                 type="button"
                 onClick={() => {
                   setMode("login");
                   setErrorMsg(null);
+                  setErrorCode(null);
                 }}
                 className={`rounded py-2 text-xs font-semibold transition-colors ${
                   mode === "login"
@@ -268,6 +351,7 @@ export function MobileAuthFlow({ initialMode }: MobileAuthFlowProps) {
                 onClick={() => {
                   setMode("register");
                   setErrorMsg(null);
+                  setErrorCode(null);
                 }}
                 className={`rounded py-2 text-xs font-semibold transition-colors ${
                   mode === "register"
@@ -279,7 +363,49 @@ export function MobileAuthFlow({ initialMode }: MobileAuthFlowProps) {
               </button>
             </div>
 
-            <form onSubmit={handleSendOtp} noValidate className="mt-6 space-y-4">
+            {/* Password vs OTP method toggle */}
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMethod("password");
+                  setErrorMsg(null);
+                  setErrorCode(null);
+                }}
+                className={`inline-flex items-center justify-center gap-1.5 rounded border px-3 py-2 text-xs font-medium transition-colors ${
+                  authMethod === "password"
+                    ? "border-forest-700 bg-forest-50 text-forest-800"
+                    : "border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
+                }`}
+              >
+                <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Password</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMethod("otp");
+                  setErrorMsg(null);
+                  setErrorCode(null);
+                }}
+                className={`inline-flex items-center justify-center gap-1.5 rounded border px-3 py-2 text-xs font-medium transition-colors ${
+                  authMethod === "otp"
+                    ? "border-forest-700 bg-forest-50 text-forest-800"
+                    : "border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
+                }`}
+              >
+                <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Mobile OTP</span>
+              </button>
+            </div>
+
+            <form
+              onSubmit={
+                authMethod === "password" ? handlePasswordSubmit : handleSendOtp
+              }
+              noValidate
+              className="mt-5 space-y-4"
+            >
               {mode === "register" && (
                 <div>
                   <label
@@ -331,6 +457,7 @@ export function MobileAuthFlow({ initialMode }: MobileAuthFlowProps) {
                     onChange={(e) => {
                       setMobileNumber(e.target.value);
                       setErrorMsg(null);
+                      setErrorCode(null);
                     }}
                     placeholder="Enter mobile number"
                     className="w-full rounded border border-stone-300 bg-stone-50/50 px-3 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-forest-700 focus:bg-white"
@@ -338,16 +465,108 @@ export function MobileAuthFlow({ initialMode }: MobileAuthFlowProps) {
                 </div>
               </div>
 
+              {mode === "register" && authMethod === "password" && (
+                <div>
+                  <label
+                    htmlFor="auth-email"
+                    className="block text-xs font-medium text-stone-700"
+                  >
+                    Email Address{" "}
+                    <span className="font-normal text-stone-500">
+                      (Optional)
+                    </span>
+                  </label>
+                  <input
+                    id="auth-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="name@example.com"
+                    className="mt-1.5 w-full rounded border border-stone-300 bg-stone-50/50 px-3 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-forest-700 focus:bg-white"
+                  />
+                </div>
+              )}
+
+              {authMethod === "password" && (
+                <div>
+                  <label
+                    htmlFor="auth-password"
+                    className="block text-xs font-medium text-stone-700"
+                  >
+                    Password <span className="text-terracotta-600">*</span>
+                  </label>
+                  <div className="relative mt-1.5">
+                    <input
+                      id="auth-password"
+                      type={showPassword ? "text" : "password"}
+                      required
+                      minLength={mode === "register" ? 6 : 1}
+                      value={password}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        setErrorMsg(null);
+                      }}
+                      placeholder={
+                        mode === "register"
+                          ? "Create password (min 6 characters)"
+                          : "Enter your password"
+                      }
+                      className="w-full rounded border border-stone-300 bg-stone-50/50 py-2.5 pr-10 pl-3 text-sm text-stone-900 placeholder:text-stone-400 focus:border-forest-700 focus:bg-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute top-1/2 right-2.5 -translate-y-1/2 p-1 text-stone-500 hover:text-stone-800"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <Eye className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {errorMsg && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2 rounded border border-red-200 bg-red-50 p-3 text-xs text-red-800"
+                  className="space-y-2 rounded border border-red-200 bg-red-50 p-3 text-xs text-red-800"
                 >
-                  <AlertCircle
-                    className="mt-0.5 h-4 w-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span>{errorMsg}</span>
+                  <div className="flex items-start gap-2">
+                    <AlertCircle
+                      className="mt-0.5 h-4 w-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{errorMsg}</span>
+                  </div>
+                  {errorCode === "OTP_PROVIDER_NOT_CONFIGURED" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthMethod("password");
+                        setErrorMsg(null);
+                        setErrorCode(null);
+                      }}
+                      className="font-semibold text-forest-800 underline underline-offset-2"
+                    >
+                      Switch to Password {mode === "register" ? "Registration" : "Login"}
+                    </button>
+                  )}
+                  {errorCode === "ACCOUNT_EXISTS" && mode === "register" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode("login");
+                        setErrorMsg(null);
+                        setErrorCode(null);
+                      }}
+                      className="font-semibold text-forest-800 underline underline-offset-2"
+                    >
+                      Go to Login
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -359,7 +578,19 @@ export function MobileAuthFlow({ initialMode }: MobileAuthFlowProps) {
                 {loading && (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 )}
-                <span>{loading ? "Sending OTP..." : "Continue"}</span>
+                <span>
+                  {loading
+                    ? authMethod === "password"
+                      ? mode === "register"
+                        ? "Creating Account..."
+                        : "Signing In..."
+                      : "Sending OTP..."
+                    : authMethod === "password"
+                      ? mode === "register"
+                        ? "Create Account"
+                        : "Sign In"
+                      : "Send OTP"}
+                </span>
               </button>
 
               <p className="text-center text-xs leading-relaxed text-stone-500">
@@ -390,6 +621,7 @@ export function MobileAuthFlow({ initialMode }: MobileAuthFlowProps) {
               onClick={() => {
                 setStep("mobile");
                 setErrorMsg(null);
+                setErrorCode(null);
                 setInfoMsg(null);
               }}
               className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-stone-600 hover:text-stone-900"

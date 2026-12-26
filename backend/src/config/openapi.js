@@ -23,6 +23,20 @@ export const openApiSpec = {
         responses: { 200: { description: "Service is healthy" } },
       },
     },
+    "/auth/register": {
+      post: {
+        tags: ["Auth"],
+        summary: "Register user with mobile number and password",
+        responses: { 201: { description: "Registered and signed in" }, 409: { description: "Account already exists" } },
+      },
+    },
+    "/auth/login": {
+      post: {
+        tags: ["Auth"],
+        summary: "Sign in user with mobile number and password",
+        responses: { 200: { description: "Signed in" }, 401: { description: "Invalid credentials" } },
+      },
+    },
     "/auth/send-otp": {
       post: {
         tags: ["Auth"],

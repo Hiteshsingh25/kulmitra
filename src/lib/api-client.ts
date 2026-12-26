@@ -16,6 +16,7 @@ import {
   PropertyPurpose,
   PublicProperty,
   ServiceItem,
+  SharedProperty,
   StateItem,
   UploadedImage,
   UserDashboardCounts,
@@ -165,6 +166,15 @@ export async function fetchPublicPropertyBySlug(slug: string): Promise<{
   return res.data;
 }
 
+export async function fetchSharedPropertyByToken(token: string): Promise<{
+  property: SharedProperty;
+}> {
+  const res = await apiRequest<{
+    data: { property: SharedProperty };
+  }>(`/properties/share/${encodeURIComponent(token)}`);
+  return res.data;
+}
+
 export async function fetchCategories(): Promise<CategoryItem[]> {
   const res = await apiRequest<{ data: { categories: CategoryItem[] } }>(
     "/categories"
@@ -249,6 +259,7 @@ export async function submitPropertyEnquiry(payload: {
   contactIntent?: "callback" | "contact";
   preferredTimeSlot?: CallbackTimeSlot;
   preferredDate?: string;
+  shareToken?: string;
 }) {
   return apiRequest<{
     message: string;
@@ -329,6 +340,41 @@ export async function verifyOtp(payload: {
   });
 }
 
+export async function registerWithPassword(payload: {
+  mobile: string;
+  password: string;
+  name?: string;
+  email?: string;
+}) {
+  return apiRequest<{
+    message: string;
+    data: { user: UserProfile; isNewUser: boolean };
+  }>("/auth/register", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function loginWithPassword(payload: {
+  mobile: string;
+  password: string;
+}) {
+  return apiRequest<{
+    message: string;
+    data: { user: UserProfile; isNewUser: boolean };
+  }>("/auth/login", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function setAccountPassword(password: string) {
+  return apiRequest<{ message: string }>("/auth/set-password", {
+    method: "POST",
+    body: JSON.stringify({ password }),
+  });
+}
+
 export async function logoutUser() {
   return apiRequest<{ message: string }>("/auth/logout", { method: "POST" });
 }
@@ -405,6 +451,47 @@ export async function deleteMyProperty(id: string) {
   );
 }
 
+export async function generatePropertyShareLink(
+  id: string,
+  regenerate = false
+) {
+  return apiRequest<{
+    message: string;
+    data: {
+      shareToken: string;
+      shareEnabled: boolean;
+      showListerContactOnShare: boolean;
+      sharePath: string;
+    };
+  }>(`/users/me/properties/${encodeURIComponent(id)}/share-link`, {
+    method: "POST",
+    body: JSON.stringify({ regenerate }),
+  });
+}
+
+export async function updatePropertyShareSettings(
+  id: string,
+  payload: {
+    shareEnabled?: boolean;
+    showListerContactOnShare?: boolean;
+    regenerateToken?: boolean;
+  }
+) {
+  return apiRequest<{
+    message: string;
+    data: {
+      property: OwnedProperty;
+      shareToken: string;
+      shareEnabled: boolean;
+      showListerContactOnShare: boolean;
+      sharePath: string;
+    };
+  }>(`/users/me/properties/${encodeURIComponent(id)}/share-settings`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function fetchMyCallbacks(params: {
   callbackStatus?: string;
   page?: number;
@@ -448,6 +535,7 @@ export async function fetchMyChatThreads(params: {
 export async function startOrOpenPropertyChat(payload: {
   propertyId: string;
   initialMessage?: string;
+  shareToken?: string;
 }) {
   return apiRequest<{
     message: string;
@@ -483,6 +571,23 @@ export async function uploadPropertyImages(
   }
   const res = await apiRequest<{ data: { uploads: UploadedImage[] } }>(
     "/uploads/property-images",
+    {
+      method: "POST",
+      body: formData,
+    }
+  );
+  return res.data.uploads;
+}
+
+export async function uploadPropertyVideos(
+  files: File[]
+): Promise<UploadedImage[]> {
+  const formData = new FormData();
+  for (const file of files) {
+    formData.append("videos", file);
+  }
+  const res = await apiRequest<{ data: { uploads: UploadedImage[] } }>(
+    "/uploads/property-videos",
     {
       method: "POST",
       body: formData,
