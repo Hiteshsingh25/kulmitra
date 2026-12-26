@@ -915,6 +915,7 @@ export async function createUserProperty(userId, payload, requestId) {
     categoryId: category._id,
     propertyTypeLabel: category.name,
     ...normalizedNums,
+    areaUnit: payload.areaUnit,
     securityDeposit: payload.purpose === "rent" ? payload.securityDeposit : undefined,
     availableFrom: payload.availableFrom ? sanitizeText(payload.availableFrom) : undefined,
     country: state.country || "India",
@@ -1252,7 +1253,7 @@ export async function listAdminProperties(query) {
   }
   if (
     query.status &&
-    ["pending", "published", "rejected", "inactive", "sold", "rented"].includes(
+    ["pending", "published", "unlisted", "rejected", "inactive", "sold", "rented"].includes(
       query.status
     )
   ) {
@@ -1366,6 +1367,7 @@ export async function createAdminKulmitrProperty(adminId, payload, requestId) {
     categoryId: category._id,
     propertyTypeLabel: category.name,
     ...normalizedNums,
+    areaUnit: payload.areaUnit,
     securityDeposit: payload.purpose === "rent" ? payload.securityDeposit : undefined,
     availableFrom: payload.availableFrom ? sanitizeText(payload.availableFrom) : undefined,
     country: state.country || "India",

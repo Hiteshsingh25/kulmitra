@@ -1,5 +1,7 @@
+import mongoose from "mongoose";
 import { describe, expect, it } from "vitest";
 import { inspectImageBuffer, inspectVideoBuffer } from "../src/config/storage.js";
+import { Property } from "../src/models/Property.js";
 import {
   loginPasswordSchema,
   registerPasswordSchema,
@@ -162,5 +164,32 @@ describe("Backend Unit Tests", () => {
         password: "secret123",
       }).success
     ).toBe(true);
+
+    const oid = new mongoose.Types.ObjectId();
+    const doc = new Property({
+      title: "Builder Project 2 & 3 BHK Residences",
+      slug: "builder-project-test",
+      description: "Spacious residences with clubhouse, pool, and landscaped gardens.",
+      purpose: "sell",
+      source: "user",
+      ownerUserId: oid,
+      categoryId: oid,
+      propertyTypeLabel: "Flat",
+      priceMode: "range",
+      salePrice: 8500000,
+      salePriceMin: 8500000,
+      salePriceMax: 12500000,
+      areaMode: "range",
+      areaValue: 1200,
+      areaValueMin: 1200,
+      areaValueMax: 1850,
+      areaUnit: "sqft",
+      stateId: oid,
+      cityId: oid,
+      localityId: oid,
+      locationSnapshot: { state: "KA", city: "Bengaluru", locality: "Indiranagar" },
+      status: "unlisted",
+    });
+    expect(doc.validateSync()).toBeUndefined();
   });
 });
