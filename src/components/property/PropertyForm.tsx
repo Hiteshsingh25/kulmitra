@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Image from "next/image";
+import { SafePropertyImage } from "@/components/ui/SafePropertyImage";
+import { preparePropertyImageForUpload } from "@/lib/image-client";
 import {
   AlertCircle,
   ArrowLeft,
@@ -346,35 +347,32 @@ export function PropertyForm({
       return;
     }
 
-    for (const f of fileList) {
-      if (!allowedImageTypes.has(f.type)) {
-        setErrorMsg(
-          `Only ${Array.from(allowedImageTypes)
-            .map((t) => t.replace("image/", "").toUpperCase())
-            .join(", ")} images are supported.`
-        );
-        return;
-      }
-      if (f.size > maxFileBytesLimit) {
-        setErrorMsg(
-          `"${f.name}" exceeds the ${imageRules.maxFileSizeMb} MB file limit.`
-        );
-        return;
-      }
-    }
-
     setUploading(true);
     try {
-      const uploaded = await uploadPropertyImages(fileList);
-      setImages((prev) => [
-        ...prev,
-        ...uploaded.map((u) => ({
-          uploadId: u.uploadId,
-          url: u.url,
-          alt: "",
-          isNewUpload: true,
-        })),
-      ]);
+      // Compress/convert (e.g. iPhone HEIC or large camera photos) and upload
+      // one image per request so we never exceed serverless payload limits.
+      const maxTarget = Math.min(maxFileBytesLimit, 1.8 * 1024 * 1024);
+      for (const rawFile of fileList) {
+        const prepared = await preparePropertyImageForUpload(rawFile, {
+          maxTargetBytes: maxTarget,
+          allowedMimes: allowedImageTypes,
+        });
+        if (prepared.size > maxFileBytesLimit) {
+          throw new Error(
+            `"${rawFile.name}" exceeds the ${imageRules.maxFileSizeMb} MB file limit.`
+          );
+        }
+        const uploaded = await uploadPropertyImages([prepared]);
+        setImages((prev) => [
+          ...prev,
+          ...uploaded.map((u) => ({
+            uploadId: u.uploadId,
+            url: u.url,
+            alt: "",
+            isNewUpload: true,
+          })),
+        ]);
+      }
     } catch (err) {
       setErrorMsg(
         err instanceof Error ? err.message : "Image upload failed."
@@ -1845,7 +1843,7 @@ export function PropertyForm({
             <span>{uploading ? "Uploading..." : "Select Images"}</span>
             <input
               type="file"
-              accept={Array.from(allowedImageTypes).join(",")}
+              accept={`${Array.from(allowedImageTypes).join(",")},image/heic,image/heif,.heic,.heif`}
               multiple
               disabled={uploading || images.length >= maxImagesLimit}
               onChange={handleFileChange}
@@ -1862,12 +1860,11 @@ export function PropertyForm({
                 className="rounded border border-stone-200 bg-stone-50 p-3"
               >
                 <div className="relative aspect-[16/10] overflow-hidden rounded bg-stone-200">
-                  <Image
+                  <SafePropertyImage
                     src={img.url}
                     alt={img.alt || `Property image ${idx + 1}`}
-                    width={400}
-                    height={250}
-                    className="h-full w-full object-cover"
+                    className="absolute inset-0 h-full w-full object-cover"
+                    fallbackLabel="Image unavailable"
                   />
                   {idx === 0 && (
                     <span className="absolute top-2 left-2 rounded bg-stone-900/80 px-2 py-0.5 text-[10px] font-medium text-stone-50">
@@ -1994,6 +1991,7 @@ export function PropertyForm({
                   <video
                     src={vid.url}
                     controls
+                    playsInline
                     preload="metadata"
                     className="aspect-video w-full rounded bg-stone-900"
                   />

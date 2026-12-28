@@ -38,13 +38,17 @@ export function ShareLinkPanel({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2500);
     } catch {
-      // Fallback for non-HTTPS clipboard contexts
-      const input = document.createElement("input");
-      input.value = fullUrl;
-      document.body.appendChild(input);
-      input.select();
+      // iOS / non-HTTPS clipboard fallback
+      const textarea = document.createElement("textarea");
+      textarea.value = fullUrl;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.setSelectionRange(0, textarea.value.length);
       document.execCommand("copy");
-      document.body.removeChild(input);
+      document.body.removeChild(textarea);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2500);
     }

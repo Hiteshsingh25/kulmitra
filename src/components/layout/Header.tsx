@@ -363,7 +363,7 @@ export function Header({
       {mobileMenuOpen && (
         <div
           id="mobile-navigation-drawer"
-          className="fixed inset-x-0 top-[72px] bottom-0 z-50 overflow-y-auto border-t border-stone-200 bg-stone-50 px-4 py-6 text-stone-900 lg:hidden"
+          className="fixed inset-x-0 top-[72px] z-50 h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain border-t border-stone-200 bg-stone-50 px-4 py-6 text-stone-900 lg:hidden"
         >
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
             {navItems.map((item) => {

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import mongoose from "mongoose";
 import { env } from "./env.js";
 
 const EXTENSION_BY_MIME = {
@@ -215,6 +216,31 @@ class LocalDiskStorageProvider {
     this.baseDir = baseDir;
   }
 
+  getGridFsBucket() {
+    if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) {
+      return null;
+    }
+    return new mongoose.mongo.GridFSBucket(mongoose.connection.db, {
+      bucketName: "uploads",
+    });
+  }
+
+  async saveToGridFs(storageKey, buffer, mimeType) {
+    const bucket = this.getGridFsBucket();
+    if (!bucket) return false;
+
+    await new Promise((resolve, reject) => {
+      const uploadStream = bucket.openUploadStream(storageKey, {
+        contentType: mimeType,
+        metadata: { mimeType },
+      });
+      uploadStream.on("error", reject);
+      uploadStream.on("finish", resolve);
+      uploadStream.end(buffer);
+    });
+    return true;
+  }
+
   async saveObject(buffer, mimeType, folder = "properties") {
     const ext = EXTENSION_BY_MIME[mimeType];
     if (!ext) {
@@ -227,8 +253,19 @@ class LocalDiskStorageProvider {
     if (!fullPath.startsWith(path.resolve(this.baseDir))) {
       throw new Error("Invalid storage path.");
     }
-    await fs.promises.mkdir(path.dirname(fullPath), { recursive: true });
-    await fs.promises.writeFile(fullPath, buffer);
+
+    const savedInDb = await this.saveToGridFs(storageKey, buffer, mimeType);
+
+    try {
+      await fs.promises.mkdir(path.dirname(fullPath), { recursive: true });
+      await fs.promises.writeFile(fullPath, buffer);
+    } catch (err) {
+      // On serverless (e.g. Vercel /tmp), allow GridFS persistence to succeed even if ephemeral disk fails
+      if (!savedInDb || !env.isVercel) {
+        throw err;
+      }
+    }
+
     return {
       storageKey,
       url: `/uploads/${storageKey}`,
@@ -255,6 +292,111 @@ class LocalDiskStorageProvider {
     } catch (err) {
       if (err?.code !== "ENOENT") throw err;
     }
+
+    const bucket = this.getGridFsBucket();
+    if (bucket) {
+      const files = await bucket.find({ filename: normalized }).toArray();
+      for (const f of files) {
+        await bucket.delete(f._id);
+      }
+    }
+  }
+}
+
+export async function serveStoredUpload(req, res, next) {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    return next();
+  }
+
+  const storageKey = String(req.path || "").replace(/^\/+/, "");
+  if (
+    !storageKey ||
+    storageKey.includes("..") ||
+    storageKey.includes("\\") ||
+    (!storageKey.startsWith("properties/") && !storageKey.startsWith("media/"))
+  ) {
+    return next();
+  }
+
+  if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) {
+    return next();
+  }
+
+  try {
+    const bucket = new mongoose.mongo.GridFSBucket(mongoose.connection.db, {
+      bucketName: "uploads",
+    });
+    const file = await bucket
+      .find({ filename: storageKey })
+      .sort({ uploadDate: -1 })
+      .limit(1)
+      .next();
+
+    if (!file) {
+      return next();
+    }
+
+    const total = file.length;
+    const mimeType =
+      file.metadata?.mimeType || file.contentType || "application/octet-stream";
+
+    res.setHeader("Content-Type", mimeType);
+    res.setHeader("Accept-Ranges", "bytes");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+
+    const rangeHeader = req.headers.range;
+    if (typeof rangeHeader === "string" && rangeHeader.startsWith("bytes=") && total > 0) {
+      const [startStr, endStr] = rangeHeader.replace(/^bytes=/, "").split("-");
+      let start = startStr ? Number.parseInt(startStr, 10) : NaN;
+      let end = endStr ? Number.parseInt(endStr, 10) : NaN;
+
+      if (Number.isNaN(start) && !Number.isNaN(end)) {
+        // Suffix byte range: bytes=-500
+        start = Math.max(0, total - end);
+        end = total - 1;
+      } else if (!Number.isNaN(start) && Number.isNaN(end)) {
+        end = total - 1;
+      }
+
+      if (
+        Number.isNaN(start) ||
+        Number.isNaN(end) ||
+        start < 0 ||
+        end >= total ||
+        start > end
+      ) {
+        res.setHeader("Content-Range", `bytes */${total}`);
+        return res.status(416).end();
+      }
+
+      res.status(206);
+      res.setHeader("Content-Range", `bytes ${start}-${end}/${total}`);
+      res.setHeader("Content-Length", String(end - start + 1));
+
+      if (req.method === "HEAD") {
+        return res.end();
+      }
+
+      const stream = bucket.openDownloadStream(file._id, {
+        start,
+        end: end + 1,
+      });
+      stream.on("error", next);
+      return stream.pipe(res);
+    }
+
+    res.status(200);
+    res.setHeader("Content-Length", String(total));
+    if (req.method === "HEAD") {
+      return res.end();
+    }
+
+    const stream = bucket.openDownloadStream(file._id);
+    stream.on("error", next);
+    return stream.pipe(res);
+  } catch (err) {
+    return next(err);
   }
 }
 

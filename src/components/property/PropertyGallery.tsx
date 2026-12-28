@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
-import Image from "next/image";
+import React, { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { SafePropertyImage } from "@/components/ui/SafePropertyImage";
 
 interface PropertyGalleryProps {
   imageUrls: string[];
@@ -16,6 +16,7 @@ export function PropertyGallery({
   location,
 }: PropertyGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const touchStartX = useRef<number | null>(null);
   const images = imageUrls.length > 0 ? imageUrls : [];
 
   if (images.length === 0) {
@@ -34,16 +35,36 @@ export function PropertyGallery({
     setActiveIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
   };
 
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (touchStartX.current === null || images.length <= 1) return;
+    const endX = e.changedTouches[0]?.clientX;
+    if (typeof endX !== "number") return;
+    const delta = endX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(delta) > 40) {
+      if (delta > 0) handlePrev();
+      else handleNext();
+    }
+  };
+
   return (
     <div className="space-y-3">
-      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-md border border-stone-200 bg-stone-100">
-        <Image
+      <div
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className="relative aspect-[16/10] w-full overflow-hidden rounded-md border border-stone-200 bg-stone-100"
+      >
+        <SafePropertyImage
+          key={images[activeIndex]}
           src={images[activeIndex]}
           alt={`${title} in ${location} — image ${activeIndex + 1} of ${images.length}`}
-          width={1200}
-          height={750}
-          priority
-          className="h-full w-full object-cover"
+          loading="eager"
+          fallbackLabel="Image unavailable"
+          className="absolute inset-0 h-full w-full object-cover"
         />
 
         {images.length > 1 && (
@@ -87,18 +108,16 @@ export function PropertyGallery({
                 aria-selected={isSelected}
                 aria-label={`View image ${idx + 1}`}
                 onClick={() => setActiveIndex(idx)}
-                className={`relative aspect-[16/10] overflow-hidden rounded border transition-all ${
+                className={`relative aspect-[16/10] w-full overflow-hidden rounded border transition-all ${
                   isSelected
                     ? "border-forest-700 ring-2 ring-forest-700/20"
                     : "border-stone-200 opacity-80 hover:opacity-100"
                 }`}
               >
-                <Image
+                <SafePropertyImage
                   src={url}
                   alt={`${title} thumbnail ${idx + 1}`}
-                  width={240}
-                  height={150}
-                  className="h-full w-full object-cover"
+                  className="absolute inset-0 h-full w-full object-cover"
                 />
               </button>
             );

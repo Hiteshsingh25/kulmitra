@@ -504,6 +504,7 @@ export function PropertyDetailView({
                             <video
                               src={resolved.embedUrl}
                               controls
+                              playsInline
                               preload="metadata"
                               className="aspect-video w-full bg-stone-900"
                             />

@@ -1,11 +1,10 @@
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { SafePropertyImage } from "@/components/ui/SafePropertyImage";
 import {
   ArrowRight,
   Bath,
   BedDouble,
-  Building2,
   MapPin,
   Maximize2,
 } from "lucide-react";
@@ -43,21 +42,13 @@ export function PropertyCard({ property, priority = false }: PropertyCardProps) 
         href={`/property/${property.slug}`}
         className="relative block aspect-[16/10] w-full overflow-hidden bg-stone-100"
       >
-        {primaryImage?.url ? (
-          <Image
-            src={primaryImage.url}
-            alt={primaryImage.alt || `${property.title} in ${locationDisplay}`}
-            priority={priority}
-            width={700}
-            height={438}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-          />
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-stone-100 text-stone-400">
-            <Building2 className="h-8 w-8" aria-hidden="true" />
-            <span className="text-xs font-medium">No photo uploaded</span>
-          </div>
-        )}
+        <SafePropertyImage
+          src={primaryImage?.url}
+          alt={primaryImage?.alt || `${property.title} in ${locationDisplay}`}
+          loading={priority ? "eager" : "lazy"}
+          fallbackLabel="No photo uploaded"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+        />
 
         <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
           <span className="rounded bg-stone-900/85 px-2.5 py-1 text-[11px] font-medium tracking-wide text-stone-50">

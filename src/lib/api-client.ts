@@ -94,6 +94,13 @@ async function apiRequest<T>(
   try {
     json = await res.json();
   } catch {
+    if (res.status === 413) {
+      throw new ApiError(
+        413,
+        "PAYLOAD_TOO_LARGE",
+        "Uploaded file is too large for a single request (max ~4 MB on serverless). Please use a smaller file or link."
+      );
+    }
     const isProxyDown = res.status >= 500;
     throw new ApiError(
       res.status,

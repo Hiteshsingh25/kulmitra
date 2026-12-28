@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { SafePropertyImage } from "@/components/ui/SafePropertyImage";
 import {
   AlertCircle,
   Building2,
@@ -311,19 +311,12 @@ export default function UserDashboardPage() {
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                   <div className="relative h-28 w-full shrink-0 overflow-hidden rounded border border-stone-200 bg-stone-100 sm:w-40">
-                    {thumb ? (
-                      <Image
-                        src={thumb}
-                        alt={prop.title}
-                        width={240}
-                        height={150}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center text-stone-400">
-                        <Building2 className="h-6 w-6" aria-hidden="true" />
-                      </div>
-                    )}
+                    <SafePropertyImage
+                      src={thumb}
+                      alt={prop.title}
+                      fallbackLabel="No photo"
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
                   </div>
 
                   <div>

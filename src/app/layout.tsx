@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
@@ -26,6 +26,12 @@ async function safeGetSettings() {
     return null;
   }
 }
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await safeGetSettings();
@@ -100,7 +106,7 @@ export default async function RootLayout({
                 ? "system-ui, sans-serif"
                 : undefined,
         }}
-        className="flex min-h-screen flex-col bg-stone-50 text-stone-900 antialiased"
+        className="flex min-h-[100dvh] flex-col bg-stone-50 text-stone-900 antialiased"
       >
         <Header initialSettings={settings} />
         <main className="flex-1">{children}</main>
