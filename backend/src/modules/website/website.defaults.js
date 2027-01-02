@@ -797,8 +797,8 @@ export const DEFAULT_WEBSITE_SETTINGS = {
     whatsappNumber: "",
     email: "admin@kulmitra.com",
     officeAddress: "Jaipur, Rajasthan",
-    city: "Jaipur",
-    state: "Rajasthan",
+    city: "",
+    state: "",
     googleMapsUrl: "",
     businessHours: "",
     socialLinks: {

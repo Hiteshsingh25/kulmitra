@@ -77,8 +77,8 @@ const websiteSettingsSchema = new mongoose.Schema(
         default: "Jaipur, Rajasthan",
         maxlength: 300,
       },
-      city: { type: String, default: "Jaipur", maxlength: 100 },
-      state: { type: String, default: "Rajasthan", maxlength: 100 },
+      city: { type: String, default: "", maxlength: 100 },
+      state: { type: String, default: "", maxlength: 100 },
       googleMapsUrl: { type: String, default: "", maxlength: 500 },
       businessHours: { type: String, default: "", maxlength: 160 },
       socialLinks: {
