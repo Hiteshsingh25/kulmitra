@@ -33,10 +33,10 @@ export const DEFAULT_SITE_CONTENT = {
       "KulMitra supports buyers, renters, and property owners—connecting home seekers with plots, villas, flats, and independent houses.",
   },
   contact: {
-    phone: "+91 00000 00000",
-    email: "hello@kulmitra.com",
-    officeAddress: "Office address to be confirmed",
-    isPlaceholderNotice: true,
+    phone: "+91 95096 65234",
+    email: "admin@kulmitra.com",
+    officeAddress: "Jaipur, Rajasthan",
+    isPlaceholderNotice: false,
   },
   footer: {
     description:

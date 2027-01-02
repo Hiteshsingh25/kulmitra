@@ -68,17 +68,17 @@ const websiteSettingsSchema = new mongoose.Schema(
     },
     contact: {
       businessName: { type: String, default: "KulMitra Real Estate", maxlength: 120 },
-      primaryPhone: { type: String, default: "+91 00000 00000", maxlength: 40 },
+      primaryPhone: { type: String, default: "+91 95096 65234", maxlength: 40 },
       alternatePhone: { type: String, default: "", maxlength: 40 },
       whatsappNumber: { type: String, default: "", maxlength: 40 },
-      email: { type: String, default: "hello@kulmitra.com", maxlength: 180 },
+      email: { type: String, default: "admin@kulmitra.com", maxlength: 180 },
       officeAddress: {
         type: String,
-        default: "Office address to be confirmed",
+        default: "Jaipur, Rajasthan",
         maxlength: 300,
       },
-      city: { type: String, default: "", maxlength: 100 },
-      state: { type: String, default: "", maxlength: 100 },
+      city: { type: String, default: "Jaipur", maxlength: 100 },
+      state: { type: String, default: "Rajasthan", maxlength: 100 },
       googleMapsUrl: { type: String, default: "", maxlength: 500 },
       businessHours: { type: String, default: "", maxlength: 160 },
       socialLinks: {

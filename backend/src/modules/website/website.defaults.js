@@ -792,13 +792,13 @@ export const DEFAULT_WEBSITE_SETTINGS = {
   },
   contact: {
     businessName: "KulMitra Real Estate",
-    primaryPhone: "+91 00000 00000",
+    primaryPhone: "+91 95096 65234",
     alternatePhone: "",
     whatsappNumber: "",
-    email: "hello@kulmitra.com",
-    officeAddress: "Office address to be confirmed",
-    city: "",
-    state: "",
+    email: "admin@kulmitra.com",
+    officeAddress: "Jaipur, Rajasthan",
+    city: "Jaipur",
+    state: "Rajasthan",
     googleMapsUrl: "",
     businessHours: "",
     socialLinks: {
